@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import org.markscitygen.lib.RoadGenerationParams;
 import org.markscitygen.lib.RoadGenerator;
 import org.markscitygen.lib.core.Path2;
 import org.markscitygen.lib.core.Vec2;
@@ -28,24 +29,27 @@ public class VisualizeRoadGen extends PApplet {
     ArrayList<Path2> roads;
 
     void genRoads() {
-        var gen =
-                new RoadGenerator.Builder(field)
-                        .bounds(new Vec2(800, 600))
-                        .maxPoints(1200)
-                        .stepSize(0.01, 30.0)
-                        .integrationTolerance(0.00001)
-                        .minRoadLength(40.0)
-                        .maxRoadLength(600)
-                        .minGrowLength(0.1)
-                        .crossingDistance(40.0)
-                        .proximityThreshold(2.0)
-                        .build();
+        var params = new RoadGenerationParams();
+        params.initialSeedCount = 30;
+        params.field = field;
+        params.bounds = new Vec2(800, 600);
+        params.maxPoints = 1200;
+        params.minStepSize = 0.01;
+        params.maxStepSize = 30.0;
+        params.integrationTolerance = 0.00001;
+        params.minRoadLength = 40.0;
+        params.maxRoadLength = 600;
+        params.minGrowLength = 0.1;
+        params.crossingDistance = 40.0;
+        params.proximityThreshold = 2.0;
+
+        var gen = new RoadGenerator(params);
 
         var time1 = System.nanoTime();
 
-        roads = gen.generateRoads(30);
+        roads = gen.generateRoads();
 
-        var roadNet = gen.createRoadNet(roads);
+        var roadNet = gen.createRoadNet();
         roads = roadNet.sections(); // FIXME remove this after debugging
 
         var time2 = System.nanoTime();

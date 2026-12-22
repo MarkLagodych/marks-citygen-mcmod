@@ -7,7 +7,10 @@ import org.markscitygen.lib.core.Vec2;
 final class RoadIntersectionFinder {
     private static final int CELL_PADDING = 1;
 
-    private static final double CROSSING_DISTANCE_TO_CELL_SIZE = 1. / 4;
+    /// Cell size for the intersection finder is a fraction of the crossing distance.
+    /// Any fraction between 0.1 and 1.0 should work well.
+    /// This particular value was chosen empirically.
+    private static final double CROSSING_DISTANCE_TO_CELL_SIZE = 0.25;
 
     final ArrayList<Path2> roads;
     final Cell[][] cells;
@@ -22,6 +25,10 @@ final class RoadIntersectionFinder {
         var rows = (int) Math.ceil(bounds.y * coordToCellIndex) + 2 * CELL_PADDING;
         var cols = (int) Math.ceil(bounds.x * coordToCellIndex) + 2 * CELL_PADDING;
         this.cells = new Cell[rows][cols];
+
+        for (int roadId = 0; roadId < roads.size(); roadId++) {
+            add(roadId);
+        }
     }
 
     int getRow(double y) {
