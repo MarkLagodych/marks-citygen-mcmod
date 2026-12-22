@@ -31,7 +31,6 @@ public class VisualizeRoadGen extends PApplet {
     void genRoads() {
         var params = new RoadGenerationParams();
         params.initialSeedCount = 30;
-        params.field = field;
         params.bounds = new Vec2(800, 600);
         params.maxPoints = 1200;
         params.minStepSize = 0.01;
@@ -43,17 +42,17 @@ public class VisualizeRoadGen extends PApplet {
         params.crossingDistance = 40.0;
         params.proximityThreshold = 2.0;
 
-        var gen = new RoadGenerator(params);
+        var gen = new RoadGenerator(field, params);
 
-        var time1 = System.nanoTime();
+        var startTime = System.nanoTime();
 
         roads = gen.generateRoads();
 
         var roadNet = gen.createRoadNet();
         roads = roadNet.sections(); // FIXME remove this after debugging
 
-        var time2 = System.nanoTime();
-        System.out.println("Road generation time: " + (time2 - time1) * 1e-6 + " ms");
+        var endTime = System.nanoTime();
+        System.out.println("Road generation time: " + (endTime - startTime) * 1e-6 + " ms");
     }
 
     @Override

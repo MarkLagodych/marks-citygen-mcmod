@@ -1,16 +1,14 @@
 package org.markscitygen.lib;
 
 import org.markscitygen.lib.core.Vec2;
-import org.markscitygen.lib.tensorfield.TensorField2;
 
 public class RoadGenerationParams {
-    public TensorField2 field;
-
     public int initialSeedCount = 10;
 
     /// The input bouding box size
     public Vec2 bounds = new Vec2(1000, 1000);
 
+    /// Maximum number of points in each road.
     public int maxPoints = 10000;
 
     /// The minimum step size for road growth
@@ -18,6 +16,7 @@ public class RoadGenerationParams {
     /// The maximum step size for road growth
     public double maxStepSize = 1.0;
 
+    /// The tolerance for the numerical integration of the field.
     public double integrationTolerance = 0.01;
 
     /// If the grow direction vector at the current point is shorter than this length,

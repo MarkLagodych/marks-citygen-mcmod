@@ -103,15 +103,17 @@ final class RoadIntersectionFinder {
         var road = roads.get(roadId);
 
         for (int segmentId = 0; segmentId < road.segmentCount(); segmentId++) {
-            var p0 = road.getPoint(segmentId);
-            var p1 = road.getPoint(segmentId + 1);
-
-            findIntersections(roadId, segmentId, p0, p1, outIntersections);
+            findIntersections(roadId, segmentId, outIntersections);
         }
     }
 
     public void findIntersections(
-            int roadId, int segmentId, Vec2 p0, Vec2 p1, ArrayList<Intersection> outIntersections) {
+            int roadId, int segmentId, ArrayList<Intersection> outIntersections) {
+
+        var road = roads.get(roadId);
+        var p0 = road.getPoint(segmentId);
+        var p1 = road.getPoint(segmentId + 1);
+
         var row0 = getRow(p0.y);
         var col0 = getCol(p0.x);
         var row1 = getRow(p1.y);

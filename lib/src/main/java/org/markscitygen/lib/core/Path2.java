@@ -44,6 +44,13 @@ public final class Path2 {
         coords.addElements(size(), other.coords.elements(), firstIndex << 1, len << 1);
     }
 
+    public void pop() {
+        var size = size();
+        if (size > 0) {
+            coords.size((size - 1) << 1);
+        }
+    }
+
     public int size() {
         return coords.size() >> 1;
     }

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.PriorityQueue;
 import org.markscitygen.lib.core.Path2;
 import org.markscitygen.lib.tensorfield.FieldIntegrator2;
+import org.markscitygen.lib.tensorfield.TensorField2;
 
 /// This is a stateful one-off generator, create a new instance for each generation.
 public final class RoadGenerator {
@@ -11,6 +12,7 @@ public final class RoadGenerator {
     /// intersection detection
     private static final double CONTINUATION_EXTENSION_FACTOR = 1.0001;
 
+    final TensorField2 field;
     final RoadGenerationParams params;
 
     final ArrayList<Path2> roads = new ArrayList<>();
@@ -19,7 +21,8 @@ public final class RoadGenerator {
     final RoadDensityChecker minorRoadDensityChecker;
     final RoadIntersectionFinder intersectionFinder;
 
-    public RoadGenerator(RoadGenerationParams params) {
+    public RoadGenerator(TensorField2 field, RoadGenerationParams params) {
+        this.field = field;
         this.params = params;
 
         this.majorRoadDensityChecker =
@@ -85,7 +88,7 @@ public final class RoadGenerator {
 
         final var integrator =
                 new FieldIntegrator2(
-                        params.field,
+                        field,
                         seed.isMinorLine(),
                         params.minStepSize,
                         params.maxStepSize,
@@ -149,7 +152,7 @@ public final class RoadGenerator {
 
         final var integrator =
                 new FieldIntegrator2(
-                        params.field,
+                        field,
                         seed.isMinorLine(),
                         params.minStepSize,
                         params.maxStepSize,
@@ -186,22 +189,26 @@ public final class RoadGenerator {
                 return;
             }
 
-            var segmentId = road.segmentCount();
-            var segmentOrigin = road.getLastPoint();
+            road.add(point);
 
             var intersections = new ArrayList<RoadIntersectionFinder.Intersection>();
-            intersectionFinder.findIntersections(
-                    roadId, segmentId, segmentOrigin, point, intersections);
+            intersectionFinder.findIntersections(roadId, road.segmentCount() - 1, intersections);
 
             if (!intersections.isEmpty()) {
-                intersections.sort(
-                        (a, b) ->
-                                Double.compare(
-                                        segmentOrigin.distanceSquaredTo(a.point()),
-                                        segmentOrigin.distanceSquaredTo(b.point())));
+                road.pop();
 
-                var p = intersections.get(0).point();
+                var segmentOrigin = road.getLastPoint();
 
+                var firstIntersection =
+                        intersections.stream()
+                                .min(
+                                        (a, b) ->
+                                                Double.compare(
+                                                        segmentOrigin.distanceSquaredTo(a.point()),
+                                                        segmentOrigin.distanceSquaredTo(b.point())))
+                                .get();
+
+                var p = firstIntersection.point();
                 p.sub(segmentOrigin);
                 p.mul(CONTINUATION_EXTENSION_FACTOR);
                 p.add(segmentOrigin);
@@ -209,8 +216,6 @@ public final class RoadGenerator {
                 road.add(p);
                 return;
             }
-
-            road.add(point);
         }
 
         road.size(initialSize);
