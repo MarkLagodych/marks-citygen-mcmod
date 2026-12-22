@@ -166,13 +166,13 @@ final class RoadIntersectionFinder {
     public static record Intersection(
             int roadId,
             int segmentId,
-            int intersectedPathId,
+            int intersectedRoadId,
             int intersectedSegmentId,
             Vec2 point) {
 
         public Intersection reverse() {
             return new Intersection(
-                    intersectedPathId, intersectedSegmentId, roadId, segmentId, point);
+                    intersectedRoadId, intersectedSegmentId, roadId, segmentId, point);
         }
     }
 }

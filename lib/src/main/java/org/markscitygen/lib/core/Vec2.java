@@ -268,7 +268,7 @@ public final class Vec2 {
         var t = d.cross(q) / pq;
         var u = d.cross(p) / pq;
 
-        if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
+        if ((0 <= t && t <= 1) && (0 <= u && u <= 1)) {
             return Vec2.sum(p0, t, p);
         }
 
@@ -295,7 +295,7 @@ public final class Vec2 {
         // cos(A/2) = ±√( (1 + cos(A)) / 2 )
         var cosAHalf = Math.sqrt(0.5 + 0.5 * cosA);
 
-        // Resolve sign ambiguity of sqrt
+        // Resolve the sign ambiguity of sqrt
         cosAHalf = Math.copySign(cosAHalf, y);
 
         return cosAHalf;

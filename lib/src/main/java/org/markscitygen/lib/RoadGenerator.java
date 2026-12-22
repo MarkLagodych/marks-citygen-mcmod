@@ -11,7 +11,7 @@ import org.markscitygen.lib.tensorfield.TensorField2;
 
 public final class RoadGenerator {
     /// Used to slightly extend the road continuation segment to avoid numerical issues with
-    // intersection detection
+    /// intersection detection
     private static final double CONTINUATION_EXTENSION_FACTOR = 1.0001;
 
     final RoadDensityChecker majorRoadDensityChecker;
@@ -289,8 +289,8 @@ public final class RoadGenerator {
                 intersections.sort(
                         (a, b) ->
                                 Double.compare(
-                                        segmentOrigin.distanceTo(a.point()),
-                                        segmentOrigin.distanceTo(b.point())));
+                                        segmentOrigin.distanceSquaredTo(a.point()),
+                                        segmentOrigin.distanceSquaredTo(b.point())));
 
                 var p = intersections.get(0).point();
 
@@ -325,37 +325,42 @@ public final class RoadGenerator {
     }
 
     public RoadNet createRoadNet(ArrayList<Path2> roads) {
-        // Intersection point -> Road ID
-        var intersectionNeighbourhoods = new HashMap<Vec2, IntArrayList>(roads.size());
+        // Intersection point -> IDs of the sections that start/end at that intersection point
+        var sectionIdsByIntersectionPoint = new HashMap<Vec2, IntArrayList>(roads.size());
 
         // Road ID -> Intersections on that road
-        var allIntersections =
+        var intersectionsByRoadId =
                 new ArrayList<ArrayList<RoadIntersectionFinder.Intersection>>(roads.size());
 
         for (int roadId = 0; roadId < roads.size(); roadId++) {
-            allIntersections.add(new ArrayList<>());
+            intersectionsByRoadId.add(new ArrayList<>());
         }
 
+        // Fill intersectionsByRoadId and add all keys to sectionIdsByIntersectionPoint
         for (int roadId = 0; roadId < roads.size(); roadId++) {
-            var intersections = allIntersections.get(roadId);
+            var intersections = intersectionsByRoadId.get(roadId);
             intersectionFinder.findAllIntersections(roadId, intersections);
 
             for (var intersection : intersections) {
-                intersectionNeighbourhoods.put(intersection.point(), new IntArrayList());
+                sectionIdsByIntersectionPoint.put(intersection.point(), new IntArrayList());
 
-                allIntersections.get(intersection.intersectedPathId()).add(intersection.reverse());
+                intersectionsByRoadId
+                        .get(intersection.intersectedRoadId())
+                        .add(intersection.reverse());
             }
         }
 
+        // Sort each road's intersections by the order they appear along the road
         for (int roadId = 0; roadId < roads.size(); roadId++) {
             var road = roads.get(roadId);
-            var intersections = allIntersections.get(roadId);
+            var intersections = intersectionsByRoadId.get(roadId);
 
             intersections.sort(
                     (a, b) -> {
                         int cmp = Integer.compare(a.segmentId(), b.segmentId());
                         if (cmp != 0) return cmp;
 
+                        // Lines are on the same segment, sort by distance from the segment origin
                         var segmentOrigin = road.getPoint(a.segmentId());
                         return Double.compare(
                                 segmentOrigin.distanceSquaredTo(a.point()),
@@ -363,53 +368,70 @@ public final class RoadGenerator {
                     });
         }
 
+        // Insert intersection points into the roads
         for (int roadId = 0; roadId < roads.size(); roadId++) {
             var road = roads.get(roadId);
-            var intersections = allIntersections.get(roadId);
+            var intersections = intersectionsByRoadId.get(roadId);
 
+            // Intersections are inserted starting from the end of the road to avoid invalidating
+            // the segment IDs of the remaining intersections
             for (var intersection : intersections.reversed()) {
                 road.insert(intersection.segmentId() + 1, intersection.point());
             }
         }
 
-        var atomicRoads = new ArrayList<Path2>(roads.size());
+        // Split roads into unintersected sections.
+        // All intersections must fall only on the endpoints of these sections.
+        var sections = new ArrayList<Path2>(roads.size());
 
         for (var road : roads) {
             var startPointId = 0;
             for (int pointId = 1; pointId < road.size(); pointId++) {
                 var point = road.getPoint(pointId);
-                if (intersectionNeighbourhoods.containsKey(point) || pointId == road.size() - 1) {
-                    atomicRoads.add(road.subpath(startPointId, pointId - startPointId + 1));
+
+                if (sectionIdsByIntersectionPoint.containsKey(point)
+                        || pointId == road.size() - 1) {
+
+                    sections.add(road.subpath(startPointId, pointId));
+
                     startPointId = pointId;
                 }
             }
         }
 
-        /*
-        for (var atomicRoad : atomicRoads) {
-            var startPoint = atomicRoad.getPoint(0);
-            var endPoint = atomicRoad.getLastPoint();
+        // Fill sectionIdsByIntersectionPoint
+        for (int sectionId = 0; sectionId < sections.size(); sectionId++) {
+            var section = sections.get(sectionId);
 
-            if (intersectionNeighbourhoods.containsKey(startPoint)) {
-                intersectionNeighbourhoods.get(startPoint).add(atomicRoads.indexOf(atomicRoad));
+            // These points CAN be intersections, but they don't have to be (e.g. for loop roads)
+            var startPoint = section.getPoint(0);
+            var endPoint = section.getLastPoint();
+
+            if (sectionIdsByIntersectionPoint.containsKey(startPoint)) {
+                sectionIdsByIntersectionPoint.get(startPoint).add(sectionId);
             }
-            if (intersectionNeighbourhoods.containsKey(endPoint)) {
-                intersectionNeighbourhoods.get(endPoint).add(atomicRoads.indexOf(atomicRoad));
+            if (sectionIdsByIntersectionPoint.containsKey(endPoint)) {
+                sectionIdsByIntersectionPoint.get(endPoint).add(sectionId);
             }
         }
 
-        for (var entry : intersectionNeighbourhoods.entrySet()) {
-            var center = entry.getKey();
-            var neighbours = entry.getValue();
+        // Sort sections clockwise around each intersection point
+        for (var entry : sectionIdsByIntersectionPoint.entrySet()) {
+            var intersectionPoint = entry.getKey();
+            var sectionIds = entry.getValue();
 
-            // TODO sort neighbours by angle around center and find out the left/right neighbours
+            sectionIds.sort(
+                    (idA, idB) -> {
+                        var sectionA = sections.get(idA);
+                        var sectionB = sections.get(idB);
+
+                        var tipDirA = sectionA.getTipDirection(intersectionPoint);
+                        var tipDirB = sectionB.getTipDirection(intersectionPoint);
+
+                        return Double.compare(tipDirA.getCWOrdering(), tipDirB.getCWOrdering());
+                    });
         }
-             */
 
-        debugAtomicRoads = atomicRoads;
-
-        return null; // TODO Add this later
+        return new RoadNet(sections, sectionIdsByIntersectionPoint);
     }
-
-    public ArrayList<Path2> debugAtomicRoads; // FIXME remove this after debugging
 }

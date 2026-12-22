@@ -39,8 +39,9 @@ public final class Path2 {
         coords.addAll(other.coords);
     }
 
-    public void addSlice(Path2 other, int startIndex, int length) {
-        coords.addElements(size(), other.coords.elements(), startIndex << 1, length << 1);
+    public void addSlice(Path2 other, int firstIndex, int lastIndex) {
+        var len = lastIndex - firstIndex + 1;
+        coords.addElements(size(), other.coords.elements(), firstIndex << 1, len << 1);
     }
 
     public int size() {
@@ -125,10 +126,36 @@ public final class Path2 {
         insert(index, point.x, point.y);
     }
 
-    public Path2 subpath(int startIndex, int length) {
+    public Path2 subpath(int firstIndex, int lastIndex) {
         var subpath = new Path2();
-        subpath.addSlice(this, startIndex, length);
+        subpath.addSlice(this, firstIndex, lastIndex);
 
         return subpath;
+    }
+
+    /// Returns the segment vector starting from the start tip
+    public Vec2 getStartTipDirection() {
+        return getSegmentDirection(0);
+    }
+
+    /// Returns the segment vector starting from the end tip
+    public Vec2 getEndTipDirection() {
+        var dir = getLastSegmentDirection();
+        dir.flip();
+        return dir;
+    }
+
+    public Vec2 getTipDirection(boolean isStart) {
+        if (isStart) {
+            return getStartTipDirection();
+        } else {
+            return getEndTipDirection();
+        }
+    }
+
+    public Vec2 getTipDirection(Vec2 tipPoint) {
+        var startPoint = getPoint(0);
+        var isStart = tipPoint.equals(startPoint);
+        return getTipDirection(isStart);
     }
 }

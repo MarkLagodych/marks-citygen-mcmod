@@ -45,8 +45,8 @@ public class VisualizeRoadGen extends PApplet {
 
         roads = gen.generateRoads(30);
 
-        gen.createRoadNet(roads);
-        roads = gen.debugAtomicRoads; // FIXME remove this after debugging
+        var roadNet = gen.createRoadNet(roads);
+        roads = roadNet.sections(); // FIXME remove this after debugging
 
         var time2 = System.nanoTime();
         System.out.println("Road generation time: " + (time2 - time1) * 1e-6 + " ms");
