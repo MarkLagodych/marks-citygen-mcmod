@@ -107,6 +107,14 @@ public final class Path2 {
         return getSegmentDirection(segmentIndex).length();
     }
 
+    public double totalLength() {
+        var sum = 0.0;
+        for (int i = 0; i < segmentCount(); i++) {
+            sum += getSegmentLength(i);
+        }
+        return sum;
+    }
+
     public void reverse() {
         var elements = coords.elements();
         var size = coords.size();

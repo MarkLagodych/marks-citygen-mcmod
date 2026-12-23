@@ -139,6 +139,11 @@ public class VisualizeRoadGen extends PApplet {
             for (var parcel : parcels) {
                 var center = getParcelCenter(parcel);
 
+                stroke(0xffffffff);
+                strokeCap(ROUND);
+                point((float) center.x, (float) center.y);
+                strokeCap(SQUARE);
+
                 pushMatrix();
                 translate((float) center.x, (float) center.y);
                 scale(0.7f);
@@ -179,7 +184,9 @@ public class VisualizeRoadGen extends PApplet {
         var count = 0;
         for (var directedSection : parcel.directedSections) {
             var section = roads.get(directedSection.sectionId());
-            center.add(section.getPoint(0));
+            var p = section.getTipPoint(directedSection.isReverse());
+
+            center.add(p);
             count++;
         }
         center.mul(1.0 / count);

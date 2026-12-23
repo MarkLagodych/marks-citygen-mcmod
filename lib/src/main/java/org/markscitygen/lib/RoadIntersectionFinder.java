@@ -16,6 +16,12 @@ final class RoadIntersectionFinder {
     final Cell[][] cells;
     final double coordToCellIndex;
 
+    /// @param roads Referenced for the whole lifetime of intersection finder.
+    /// When processing roads, only road IDs (indexes into the roads list) are used.
+    /// This is for maximum resource reuse.
+    ///
+    /// @param crossingDistance Used to calculate an optimal cell size for the best speed
+    /// and memory efficiency.
     public RoadIntersectionFinder(ArrayList<Path2> roads, Vec2 bounds, double crossingDistance) {
         this.roads = roads;
 

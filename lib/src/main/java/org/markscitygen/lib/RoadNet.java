@@ -21,35 +21,32 @@ public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> cro
             ArrayList<Path2> roads, RoadIntersectionFinder intersectionFinder) {
 
         // Intersection point -> IDs of the sections that start/end at that intersection point
-        var sectionIdsByIntersectionPoint = new HashMap<Vec2, IntArrayList>(roads.size());
+        var crossings = new HashMap<Vec2, IntArrayList>(roads.size());
 
         // Road ID -> Intersections on that road
-        var intersectionsByRoadId =
+        var allIntersections =
                 new ArrayList<ArrayList<RoadIntersectionFinder.Intersection>>(roads.size());
 
         for (int roadId = 0; roadId < roads.size(); roadId++) {
-            intersectionsByRoadId.add(new ArrayList<>());
+            allIntersections.add(new ArrayList<>());
         }
 
-        // Fill intersectionsByRoadId and add all keys to sectionIdsByIntersectionPoint
+        // Fill allIntersections and add all keys to crossings
         for (int roadId = 0; roadId < roads.size(); roadId++) {
-            var intersections = intersectionsByRoadId.get(roadId);
+            var intersections = allIntersections.get(roadId);
             intersectionFinder.findAllIntersections(roadId, intersections);
 
             for (var intersection : intersections) {
-                sectionIdsByIntersectionPoint.put(intersection.point(), new IntArrayList());
+                crossings.put(intersection.point(), new IntArrayList());
 
-                intersectionsByRoadId
-                        .get(intersection.intersectedRoadId())
-                        .add(intersection.reverse());
+                allIntersections.get(intersection.intersectedRoadId()).add(intersection.reverse());
             }
         }
 
         // Sort each road's intersections by the order they appear along the road
         for (int roadId = 0; roadId < roads.size(); roadId++) {
             var road = roads.get(roadId);
-            var intersections = intersectionsByRoadId.get(roadId);
-
+            var intersections = allIntersections.get(roadId);
             intersections.sort(
                     (a, b) -> {
                         int cmp = Integer.compare(a.segmentId(), b.segmentId());
@@ -66,35 +63,51 @@ public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> cro
         // Insert intersection points into the roads
         for (int roadId = 0; roadId < roads.size(); roadId++) {
             var road = roads.get(roadId);
-            var intersections = intersectionsByRoadId.get(roadId);
+            var intersections = allIntersections.get(roadId);
 
             // Intersections are inserted starting from the end of the road to avoid invalidating
             // the segment IDs of the remaining intersections
             for (var intersection : intersections.reversed()) {
-                road.insert(intersection.segmentId() + 1, intersection.point());
+                var intersectionPoint = intersection.point();
+                var segmentId = intersection.segmentId();
+
+                // Skip inserting the intersection point if it falls right on a segment end
+                var segmentStart = road.getPoint(segmentId);
+                var segmentEnd = road.getPoint(segmentId + 1);
+                if (intersectionPoint.equals(segmentStart)
+                        || intersectionPoint.equals(segmentEnd)) {
+                    continue;
+                }
+
+                // Insert AFTER segment start (will appear between segment start and end)
+                road.insert(segmentId + 1, intersectionPoint);
             }
         }
 
         // Split roads into unintersected sections.
         // All intersections must fall only on the endpoints of these sections.
         var sections = new ArrayList<Path2>(roads.size());
-
         for (var road : roads) {
+
             var startPointId = 0;
             for (int pointId = 1; pointId < road.size(); pointId++) {
                 var point = road.getPoint(pointId);
 
-                if (sectionIdsByIntersectionPoint.containsKey(point)
-                        || pointId == road.size() - 1) {
+                if (crossings.containsKey(point) || pointId == road.size() - 1) {
 
-                    sections.add(road.subpath(startPointId, pointId));
+                    var section = road.subpath(startPointId, pointId);
+
+                    // Skip degenerate sections
+                    if (section.size() > 2 || section.totalLength() > Vec2.EPSILON) {
+                        sections.add(section);
+                    }
 
                     startPointId = pointId;
                 }
             }
         }
 
-        // Fill sectionIdsByIntersectionPoint
+        // Fill crossings with sections
         for (int sectionId = 0; sectionId < sections.size(); sectionId++) {
             var section = sections.get(sectionId);
 
@@ -102,16 +115,19 @@ public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> cro
             var startPoint = section.getPoint(0);
             var endPoint = section.getLastPoint();
 
-            if (sectionIdsByIntersectionPoint.containsKey(startPoint)) {
-                sectionIdsByIntersectionPoint.get(startPoint).add(sectionId);
+            var startPointCrossing = crossings.get(startPoint);
+            if (startPointCrossing != null) {
+                startPointCrossing.add(sectionId);
             }
-            if (sectionIdsByIntersectionPoint.containsKey(endPoint)) {
-                sectionIdsByIntersectionPoint.get(endPoint).add(sectionId);
+
+            var endPointCrossing = crossings.get(endPoint);
+            if (endPointCrossing != null) {
+                endPointCrossing.add(sectionId);
             }
         }
 
         // Sort sections clockwise around each intersection point
-        for (var entry : sectionIdsByIntersectionPoint.entrySet()) {
+        for (var entry : crossings.entrySet()) {
             var intersectionPoint = entry.getKey();
             var sectionIds = entry.getValue();
 
@@ -127,6 +143,6 @@ public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> cro
                     });
         }
 
-        return new RoadNet(sections, sectionIdsByIntersectionPoint);
+        return new RoadNet(sections, crossings);
     }
 }

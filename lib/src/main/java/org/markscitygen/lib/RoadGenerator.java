@@ -8,10 +8,6 @@ import org.markscitygen.lib.tensorfield.TensorField2;
 
 /// This is a stateful one-off generator, create a new instance for each generation.
 public final class RoadGenerator {
-    /// Used to slightly extend the road continuation segment to avoid numerical issues with
-    /// intersection detection
-    private static final double CONTINUATION_EXTENSION_FACTOR = 1; // 1.0001; // TODO remove
-
     final TensorField2 field;
     final RoadGenerationParams params;
 
@@ -191,34 +187,36 @@ public final class RoadGenerator {
 
             road.add(point);
 
-            var intersections = new ArrayList<RoadIntersectionFinder.Intersection>();
-            intersectionFinder.findIntersections(roadId, road.segmentCount() - 1, intersections);
-
-            if (!intersections.isEmpty()) {
+            var intersection = findFirstIntersection(roadId, road.segmentCount() - 1);
+            if (intersection != null) {
                 road.pop();
-
-                var segmentOrigin = road.getLastPoint();
-
-                var firstIntersection =
-                        intersections.stream()
-                                .min(
-                                        (a, b) ->
-                                                Double.compare(
-                                                        segmentOrigin.distanceSquaredTo(a.point()),
-                                                        segmentOrigin.distanceSquaredTo(b.point())))
-                                .get();
-
-                var p = firstIntersection.point();
-                p.sub(segmentOrigin);
-                p.mul(CONTINUATION_EXTENSION_FACTOR);
-                p.add(segmentOrigin);
-
-                road.add(p);
+                road.add(intersection.point());
                 return;
             }
         }
 
         road.size(initialSize);
+    }
+
+    /// @return null if not found
+    RoadIntersectionFinder.Intersection findFirstIntersection(int roadId, int segmentId) {
+        var road = roads.get(roadId);
+        var segmentOrigin = road.getPoint(segmentId);
+        var intersections = new ArrayList<RoadIntersectionFinder.Intersection>();
+        intersectionFinder.findIntersections(roadId, segmentId, intersections);
+
+        if (intersections.isEmpty()) {
+            return null;
+        }
+
+        return intersections.stream()
+                .min(
+                        (a, b) -> {
+                            var distA = segmentOrigin.distanceSquaredTo(a.point());
+                            var distB = segmentOrigin.distanceSquaredTo(b.point());
+                            return Double.compare(distA, distB);
+                        })
+                .get();
     }
 
     void placeSeeds(Path2 road, boolean isMinorLine, PriorityQueue<RoadSeed> seeds, int priority) {
