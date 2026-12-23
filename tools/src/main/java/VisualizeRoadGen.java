@@ -117,15 +117,23 @@ public class VisualizeRoadGen extends PApplet {
         // }
 
         for (var parcel : parcels) {
-            stroke(randomColor());
+            int color = 0xffff0000;
+            stroke(color);
             strokeWeight(5);
 
             pushMatrix();
             translate((float) Math.random() * 5, (float) Math.random() * 5);
 
+            int blue = 0x00;
             for (var directedSection : parcel.directedSections) {
                 var section = roads.get(directedSection.sectionId);
 
+                if (directedSection.isReverse) {
+                    section.reverse();
+                }
+
+                pushMatrix();
+                translate((float) Math.random() * 5, (float) Math.random() * 5);
                 for (int i = 0; i < section.segmentCount(); i++) {
                     var point = section.getPoint(i);
                     var nextPoint = section.getPoint(i + 1);
@@ -135,7 +143,12 @@ public class VisualizeRoadGen extends PApplet {
                             (float) point.y,
                             (float) nextPoint.x,
                             (float) nextPoint.y);
+
+                    blue += 45;
+                    blue %= 256;
+                    stroke((blue * 0x000100 + 0xff0000) | 0xff000000);
                 }
+                popMatrix();
 
                 if (directedSection.isReverse) {
                     section.reverse();

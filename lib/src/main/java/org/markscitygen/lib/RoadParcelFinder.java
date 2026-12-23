@@ -42,7 +42,7 @@ public class RoadParcelFinder {
         var section = roadNet.sections().get(current.sectionId);
 
         // forward = end tip, reverse = start tip
-        var tip = section.getTipPoint(current.isReverse);
+        var tip = section.getTipPoint(!current.isReverse);
 
         if (!roadNet.connectedSectionIds().containsKey(tip)) {
             return current.inverted();

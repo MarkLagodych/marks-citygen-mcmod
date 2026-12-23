@@ -152,25 +152,25 @@ public final class Path2 {
         return dir;
     }
 
-    public Vec2 getTipDirection(boolean isStart) {
-        if (isStart) {
-            return getStartTipDirection();
-        } else {
+    public Vec2 getTipDirection(boolean isEnd) {
+        if (isEnd) {
             return getEndTipDirection();
+        } else {
+            return getStartTipDirection();
         }
     }
 
     public Vec2 getTipDirection(Vec2 tipPoint) {
-        var startPoint = getPoint(0);
-        var isStart = tipPoint.equals(startPoint);
-        return getTipDirection(isStart);
+        var endPoint = getLastPoint();
+        var isEnd = tipPoint.equals(endPoint);
+        return getTipDirection(isEnd);
     }
 
-    public Vec2 getTipPoint(boolean isStart) {
-        if (isStart) {
-            return getPoint(0);
-        } else {
+    public Vec2 getTipPoint(boolean isEnd) {
+        if (isEnd) {
             return getLastPoint();
+        } else {
+            return getPoint(0);
         }
     }
 }
