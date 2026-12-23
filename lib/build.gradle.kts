@@ -9,7 +9,7 @@ repositories {
 
 dependencies {
     // Efficient primitive collections
-    implementation("it.unimi.dsi:fastutil:8.5.19")
+    api("it.unimi.dsi:fastutil:8.5.19")
 }
 
 java {

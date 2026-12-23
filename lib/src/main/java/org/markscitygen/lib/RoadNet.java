@@ -11,10 +11,10 @@ import org.markscitygen.lib.core.Vec2;
 /// Each section does not have to start/end at an intersection point,
 /// but if it does, the intersection point must be the first/last point of the section.
 ///
-/// @param connections
+/// @param connectedSectionIds
 /// Intersection point -> IDs of the sections that start/end at that intersection point.
 /// Sections are sorted clockwise around each intersection point.
-public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> connections) {
+public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> connectedSectionIds) {
 
     /// @param intersectionFinder An intersection finder with all roads added to it.
     public static RoadNet fromRoads(

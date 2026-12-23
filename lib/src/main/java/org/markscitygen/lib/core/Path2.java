@@ -165,4 +165,12 @@ public final class Path2 {
         var isStart = tipPoint.equals(startPoint);
         return getTipDirection(isStart);
     }
+
+    public Vec2 getTipPoint(boolean isStart) {
+        if (isStart) {
+            return getPoint(0);
+        } else {
+            return getLastPoint();
+        }
+    }
 }

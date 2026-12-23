@@ -1,6 +1,9 @@
 import java.util.ArrayList;
 import org.markscitygen.lib.RoadGenerationParams;
 import org.markscitygen.lib.RoadGenerator;
+import org.markscitygen.lib.RoadNet;
+import org.markscitygen.lib.RoadParcel;
+import org.markscitygen.lib.RoadParcelFinder;
 import org.markscitygen.lib.core.Path2;
 import org.markscitygen.lib.core.Vec2;
 import org.markscitygen.lib.tensorfield.RadialField2;
@@ -27,6 +30,8 @@ public class VisualizeRoadGen extends PApplet {
                     .build();
 
     ArrayList<Path2> roads;
+    RoadNet roadNet;
+    ArrayList<RoadParcel> parcels;
 
     void genRoads() {
         var params = new RoadGenerationParams();
@@ -46,10 +51,13 @@ public class VisualizeRoadGen extends PApplet {
 
         var startTime = System.nanoTime();
 
-        roads = gen.generateRoads();
+        gen.generateRoads();
 
-        var roadNet = gen.createRoadNet();
-        roads = roadNet.sections(); // FIXME remove this after debugging
+        roadNet = gen.createRoadNet();
+        roads = roadNet.sections();
+
+        var parcelFinder = new RoadParcelFinder(roadNet);
+        parcels = parcelFinder.findParcels();
 
         var endTime = System.nanoTime();
         System.out.println("Road generation time: " + (endTime - startTime) * 1e-6 + " ms");
@@ -72,7 +80,7 @@ public class VisualizeRoadGen extends PApplet {
         fill(0xffffffff);
 
         stroke(0xffffffff);
-        strokeWeight(5);
+        strokeWeight(1); // FIXME 5
 
         for (var road : roads) {
             stroke(randomColor());
@@ -81,6 +89,61 @@ public class VisualizeRoadGen extends PApplet {
                 var nextPoint = road.getPoint(i + 1);
                 line((float) point.x, (float) point.y, (float) nextPoint.x, (float) nextPoint.y);
             }
+        }
+
+        // strokeWeight(7);
+        // for (var entry : roadNet.connectedSectionIds().entrySet()) {
+        //     var intersectionPoint = entry.getKey();
+        //     point((float) intersectionPoint.x, (float) intersectionPoint.y);
+
+        //     for (var sectionId : entry.getValue()) {
+        //         var section = roads.get(sectionId);
+        //         var segmentDirection = section.getTipDirection(intersectionPoint);
+
+        //         var cwOrdering = segmentDirection.getCWOrdering();
+        //         stroke(0xff000000 | (int) ((cwOrdering + Math.PI) / (Math.PI * 2) * 0xff));
+
+        //         var endPoint = new Vec2(segmentDirection);
+        //         endPoint.normalize();
+        //         endPoint.mul(20.0);
+        //         endPoint.add(intersectionPoint);
+
+        //         line(
+        //                 (float) intersectionPoint.x,
+        //                 (float) intersectionPoint.y,
+        //                 (float) endPoint.x,
+        //                 (float) endPoint.y);
+        //     }
+        // }
+
+        for (var parcel : parcels) {
+            stroke(randomColor());
+            strokeWeight(5);
+
+            pushMatrix();
+            translate((float) Math.random() * 5, (float) Math.random() * 5);
+
+            for (var directedSection : parcel.directedSections) {
+                var section = roads.get(directedSection.sectionId);
+
+                for (int i = 0; i < section.segmentCount(); i++) {
+                    var point = section.getPoint(i);
+                    var nextPoint = section.getPoint(i + 1);
+
+                    line(
+                            (float) point.x,
+                            (float) point.y,
+                            (float) nextPoint.x,
+                            (float) nextPoint.y);
+                }
+
+                if (directedSection.isReverse) {
+                    section.reverse();
+                }
+            }
+
+            popMatrix();
+            break;
         }
     }
 

@@ -165,6 +165,16 @@ public final class Vec2 {
         return x * x + y * y;
     }
 
+    public void normalize() {
+        var len = length();
+        if (len < EPSILON) {
+            return;
+        }
+
+        x /= len;
+        y /= len;
+    }
+
     public void add(Vec2 other) {
         this.x += other.x;
         this.y += other.y;
@@ -298,6 +308,8 @@ public final class Vec2 {
         // Resolve the sign ambiguity of sqrt
         cosAHalf = Math.copySign(cosAHalf, y);
 
-        return cosAHalf;
+        // Translate from math coordinates (Y-axis points up)
+        // to screen coordinates (Y-axis points down)
+        return -cosAHalf;
     }
 }
