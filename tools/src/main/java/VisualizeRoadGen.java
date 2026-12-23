@@ -32,6 +32,7 @@ public class VisualizeRoadGen extends PApplet {
     ArrayList<Path2> roads;
     RoadNet roadNet;
     ArrayList<RoadParcel> parcels;
+    boolean drawParcels = true;
 
     void genRoads() {
         var params = new RoadGenerationParams();
@@ -80,7 +81,7 @@ public class VisualizeRoadGen extends PApplet {
         fill(0xffffffff);
 
         stroke(0xffffffff);
-        strokeWeight(1); // FIXME 5
+        strokeWeight(1);
 
         for (var road : roads) {
             stroke(randomColor());
@@ -91,6 +92,7 @@ public class VisualizeRoadGen extends PApplet {
             }
         }
 
+        // stroke(0xffffffff);
         // strokeWeight(7);
         // for (var entry : roadNet.connectedSectionIds().entrySet()) {
         //     var intersectionPoint = entry.getKey();
@@ -116,47 +118,56 @@ public class VisualizeRoadGen extends PApplet {
         //     }
         // }
 
-        for (var parcel : parcels) {
-            int color = 0xffff0000;
-            stroke(color);
-            strokeWeight(5);
+        if (drawParcels) {
+            for (var parcel : parcels) {
+                int color = 0xffff0000;
+                stroke(color);
+                strokeWeight(10);
 
-            pushMatrix();
-            translate((float) Math.random() * 5, (float) Math.random() * 5);
+                // pushMatrix();
+                // translate((float) Math.random() * 5, (float) Math.random() * 5);
 
-            int blue = 0x00;
-            for (var directedSection : parcel.directedSections) {
-                var section = roads.get(directedSection.sectionId);
+                int blue = 0x00;
+                for (var directedSection : parcel.directedSections) {
+                    var section = roads.get(directedSection.sectionId());
 
-                if (directedSection.isReverse) {
-                    section.reverse();
+                    if (directedSection.isReverse()) {
+                        section.reverse();
+                    }
+
+                    // pushMatrix();
+                    // translate((float) Math.random() * 5, (float) Math.random() * 5);
+                    for (int i = 0; i < section.segmentCount(); i++) {
+                        var point = section.getPoint(i);
+                        var nextPoint = section.getPoint(i + 1);
+
+                        line(
+                                (float) point.x,
+                                (float) point.y,
+                                (float) nextPoint.x,
+                                (float) nextPoint.y);
+
+                        blue += 20;
+                        blue %= 256;
+                        stroke((blue * 0x01010000));
+                    }
+                    // popMatrix();
+
+                    if (directedSection.isReverse()) {
+                        section.reverse();
+                    }
                 }
 
-                pushMatrix();
-                translate((float) Math.random() * 5, (float) Math.random() * 5);
-                for (int i = 0; i < section.segmentCount(); i++) {
-                    var point = section.getPoint(i);
-                    var nextPoint = section.getPoint(i + 1);
+                // color(0xffffffff);
 
-                    line(
-                            (float) point.x,
-                            (float) point.y,
-                            (float) nextPoint.x,
-                            (float) nextPoint.y);
+                // var firstDirectedSection = parcel.directedSections.get(0);
+                // var firstSection = roads.get(firstDirectedSection.sectionId());
+                // var origin = firstSection.getTipPoint(firstDirectedSection.isReverse());
+                // point((float) origin.x, (float) origin.y);
 
-                    blue += 45;
-                    blue %= 256;
-                    stroke((blue * 0x000100 + 0xff0000) | 0xff000000);
-                }
-                popMatrix();
-
-                if (directedSection.isReverse) {
-                    section.reverse();
-                }
+                // popMatrix();
+                break;
             }
-
-            popMatrix();
-            break;
         }
     }
 
@@ -168,6 +179,11 @@ public class VisualizeRoadGen extends PApplet {
     public void keyPressed() {
         if (key == 'g') {
             genRoads();
+            redraw();
+        }
+
+        if (key == 't') {
+            drawParcels = !drawParcels;
             redraw();
         }
     }

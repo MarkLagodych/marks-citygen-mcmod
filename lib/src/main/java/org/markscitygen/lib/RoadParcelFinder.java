@@ -30,7 +30,10 @@ public class RoadParcelFinder {
                 currentSection = nextSection(currentSection);
             } while (toVisit.contains(currentSection));
 
-            parcel.makeCW(roadNet.sections());
+            if (!parcel.isCW(roadNet.sections())) {
+                continue;
+            }
+
             parcels.add(parcel);
         }
 
@@ -39,17 +42,17 @@ public class RoadParcelFinder {
 
     /// Can return the same section for dead ends and loops.
     DirectedRoadSection nextSection(DirectedRoadSection current) {
-        var section = roadNet.sections().get(current.sectionId);
+        var section = roadNet.sections().get(current.sectionId());
 
         // forward = end tip, reverse = start tip
-        var tip = section.getTipPoint(!current.isReverse);
+        var tip = section.getTipPoint(!current.isReverse());
 
         if (!roadNet.connectedSectionIds().containsKey(tip)) {
             return current.inverted();
         }
 
         var connectedSectionIds = roadNet.connectedSectionIds().get(tip);
-        var index = connectedSectionIds.indexOf(current.sectionId);
+        var index = connectedSectionIds.indexOf(current.sectionId());
         if (index == -1) {
             throw new RuntimeException(
                     "Current section ID not found in connected sections for tip point");

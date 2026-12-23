@@ -10,7 +10,7 @@ import org.markscitygen.lib.tensorfield.TensorField2;
 public final class RoadGenerator {
     /// Used to slightly extend the road continuation segment to avoid numerical issues with
     /// intersection detection
-    private static final double CONTINUATION_EXTENSION_FACTOR = 1.0001;
+    private static final double CONTINUATION_EXTENSION_FACTOR = 1; // 1.0001; // TODO remove
 
     final TensorField2 field;
     final RoadGenerationParams params;

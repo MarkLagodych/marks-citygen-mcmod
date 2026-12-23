@@ -264,6 +264,11 @@ public final class Vec2 {
     /// Finds the intersection point of two line segments (p0, p1) and (q0, q1).
     /// @return null if there is no intersection.
     public static Vec2 getIntersectionPoint(Vec2 p0, Vec2 p1, Vec2 q0, Vec2 q1) {
+        if (p0.equals(q0)) return new Vec2(p0);
+        if (p0.equals(q1)) return new Vec2(p0);
+        if (p1.equals(q0)) return new Vec2(p1);
+        if (p1.equals(q1)) return new Vec2(p1);
+
         var p = p0.directionTo(p1);
         var q = q0.directionTo(q1);
         var d = p0.directionTo(q0);
@@ -278,7 +283,8 @@ public final class Vec2 {
         var t = d.cross(q) / pq;
         var u = d.cross(p) / pq;
 
-        if ((0 <= t && t <= 1) && (0 <= u && u <= 1)) {
+        if ((-EPSILON <= t && t <= 1 + EPSILON) && (-EPSILON <= u && u <= 1 + EPSILON)) {
+            t = Math.clamp(t, 0, 1);
             return Vec2.sum(p0, t, p);
         }
 
