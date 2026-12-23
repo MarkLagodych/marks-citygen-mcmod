@@ -30,10 +30,12 @@ public class VisualizeRoadGen extends PApplet {
                     .build();
 
     ArrayList<Path2> roads;
+    ArrayList<Path2> sections;
     RoadNet roadNet;
     ArrayList<RoadParcel> parcels;
 
     boolean drawRoads = true;
+    boolean drawRoadStarts = false;
     boolean drawParcels = false;
     boolean drawCrossings = false;
 
@@ -55,10 +57,10 @@ public class VisualizeRoadGen extends PApplet {
 
         var startTime = System.nanoTime();
 
-        gen.generateRoads();
+        roads = gen.generateRoads();
 
         roadNet = gen.createRoadNet();
-        roads = roadNet.sections();
+        sections = roadNet.sections();
 
         var parcelFinder = new RoadParcelFinder(roadNet);
         parcels = parcelFinder.findParcels();
@@ -88,7 +90,7 @@ public class VisualizeRoadGen extends PApplet {
             stroke(0xffffffff);
             strokeWeight(5);
 
-            for (var road : roads) {
+            for (var road : sections) {
                 stroke(randomColor());
                 for (int i = 0; i < road.segmentCount(); i++) {
                     var point = road.getPoint(i);
@@ -102,6 +104,16 @@ public class VisualizeRoadGen extends PApplet {
             }
         }
 
+        if (drawRoadStarts) {
+            strokeCap(ROUND);
+            stroke(0xaaff0000);
+            strokeWeight(12);
+            for (var road : roads) {
+                var start = road.getPoint(0);
+                point((float) start.x, (float) start.y);
+            }
+        }
+
         if (drawCrossings) {
             strokeCap(PROJECT);
             strokeWeight(7);
@@ -110,7 +122,7 @@ public class VisualizeRoadGen extends PApplet {
                 var crossingPoint = entry.getKey();
 
                 for (var sectionId : entry.getValue()) {
-                    var section = roads.get(sectionId);
+                    var section = sections.get(sectionId);
                     var segmentDirection = section.getTipDirection(crossingPoint);
 
                     var dir = new Vec2(segmentDirection);
@@ -152,7 +164,7 @@ public class VisualizeRoadGen extends PApplet {
                 stroke(randomColor(0xaa));
 
                 for (var directedSection : parcel.directedSections) {
-                    var section = roads.get(directedSection.sectionId());
+                    var section = sections.get(directedSection.sectionId());
 
                     if (directedSection.isReverse()) {
                         section.reverse();
@@ -183,7 +195,7 @@ public class VisualizeRoadGen extends PApplet {
         var center = new Vec2(0, 0);
         var count = 0;
         for (var directedSection : parcel.directedSections) {
-            var section = roads.get(directedSection.sectionId());
+            var section = sections.get(directedSection.sectionId());
             var p = section.getTipPoint(directedSection.isReverse());
 
             center.add(p);
@@ -217,6 +229,12 @@ public class VisualizeRoadGen extends PApplet {
         // Roads
         if (key == 'r') {
             drawRoads = !drawRoads;
+            redraw();
+        }
+
+        // Starts
+        if (key == 's') {
+            drawRoadStarts = !drawRoadStarts;
             redraw();
         }
 
