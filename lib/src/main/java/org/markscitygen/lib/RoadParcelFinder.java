@@ -40,18 +40,19 @@ public class RoadParcelFinder {
         return parcels;
     }
 
-    /// Can return the same section for dead ends and loops.
+    /// Can return a {@link DirectedRoadSection} with the same
+    /// {@link DirectedRoadSection#sectionId()} for dead ends and loops.
     DirectedRoadSection nextSection(DirectedRoadSection current) {
         var section = roadNet.sections().get(current.sectionId());
 
         // forward = end tip, reverse = start tip
         var tip = section.getTipPoint(!current.isReverse());
 
-        if (!roadNet.connectedSectionIds().containsKey(tip)) {
+        if (!roadNet.crossings().containsKey(tip)) {
             return current.inverted();
         }
 
-        var connectedSectionIds = roadNet.connectedSectionIds().get(tip);
+        var connectedSectionIds = roadNet.crossings().get(tip);
         var index = connectedSectionIds.indexOf(current.sectionId());
         if (index == -1) {
             throw new RuntimeException(

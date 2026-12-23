@@ -32,7 +32,10 @@ public class VisualizeRoadGen extends PApplet {
     ArrayList<Path2> roads;
     RoadNet roadNet;
     ArrayList<RoadParcel> parcels;
-    boolean drawParcels = true;
+
+    boolean drawRoads = true;
+    boolean drawParcels = false;
+    boolean drawCrossings = false;
 
     void genRoads() {
         var params = new RoadGenerationParams();
@@ -80,54 +83,69 @@ public class VisualizeRoadGen extends PApplet {
         background(0xff000000);
         fill(0xffffffff);
 
-        stroke(0xffffffff);
-        strokeWeight(1);
+        if (drawRoads) {
+            strokeCap(ROUND);
+            stroke(0xffffffff);
+            strokeWeight(5);
 
-        for (var road : roads) {
-            stroke(randomColor());
-            for (int i = 0; i < road.segmentCount(); i++) {
-                var point = road.getPoint(i);
-                var nextPoint = road.getPoint(i + 1);
-                line((float) point.x, (float) point.y, (float) nextPoint.x, (float) nextPoint.y);
+            for (var road : roads) {
+                stroke(randomColor());
+                for (int i = 0; i < road.segmentCount(); i++) {
+                    var point = road.getPoint(i);
+                    var nextPoint = road.getPoint(i + 1);
+                    line(
+                            (float) point.x,
+                            (float) point.y,
+                            (float) nextPoint.x,
+                            (float) nextPoint.y);
+                }
             }
         }
 
-        // stroke(0xffffffff);
-        // strokeWeight(7);
-        // for (var entry : roadNet.connectedSectionIds().entrySet()) {
-        //     var intersectionPoint = entry.getKey();
-        //     point((float) intersectionPoint.x, (float) intersectionPoint.y);
+        if (drawCrossings) {
+            strokeCap(PROJECT);
+            strokeWeight(7);
 
-        //     for (var sectionId : entry.getValue()) {
-        //         var section = roads.get(sectionId);
-        //         var segmentDirection = section.getTipDirection(intersectionPoint);
+            for (var entry : roadNet.crossings().entrySet()) {
+                var crossingPoint = entry.getKey();
 
-        //         var cwOrdering = segmentDirection.getCWOrdering();
-        //         stroke(0xff000000 | (int) ((cwOrdering + Math.PI) / (Math.PI * 2) * 0xff));
+                for (var sectionId : entry.getValue()) {
+                    var section = roads.get(sectionId);
+                    var segmentDirection = section.getTipDirection(crossingPoint);
 
-        //         var endPoint = new Vec2(segmentDirection);
-        //         endPoint.normalize();
-        //         endPoint.mul(20.0);
-        //         endPoint.add(intersectionPoint);
+                    var dir = new Vec2(segmentDirection);
+                    dir.normalize();
+                    dir.mul(20.0);
 
-        //         line(
-        //                 (float) intersectionPoint.x,
-        //                 (float) intersectionPoint.y,
-        //                 (float) endPoint.x,
-        //                 (float) endPoint.y);
-        //     }
-        // }
+                    var endPoint = new Vec2(crossingPoint);
+                    endPoint.add(dir);
+
+                    stroke(0xaa0055ff);
+                    line(
+                            (float) crossingPoint.x,
+                            (float) crossingPoint.y,
+                            (float) endPoint.x,
+                            (float) endPoint.y);
+                }
+
+                stroke(0xaa000000);
+                point((float) crossingPoint.x, (float) crossingPoint.y);
+            }
+        }
 
         if (drawParcels) {
+            strokeCap(SQUARE);
+            strokeWeight(4);
             for (var parcel : parcels) {
-                int color = 0xffff0000;
-                stroke(color);
-                strokeWeight(10);
+                var center = getParcelCenter(parcel);
 
-                // pushMatrix();
-                // translate((float) Math.random() * 5, (float) Math.random() * 5);
+                pushMatrix();
+                translate((float) center.x, (float) center.y);
+                scale(0.7f);
+                translate((float) -center.x, (float) -center.y);
 
-                int blue = 0x00;
+                stroke(randomColor(0xaa));
+
                 for (var directedSection : parcel.directedSections) {
                     var section = roads.get(directedSection.sectionId());
 
@@ -135,8 +153,6 @@ public class VisualizeRoadGen extends PApplet {
                         section.reverse();
                     }
 
-                    // pushMatrix();
-                    // translate((float) Math.random() * 5, (float) Math.random() * 5);
                     for (int i = 0; i < section.segmentCount(); i++) {
                         var point = section.getPoint(i);
                         var nextPoint = section.getPoint(i + 1);
@@ -146,44 +162,66 @@ public class VisualizeRoadGen extends PApplet {
                                 (float) point.y,
                                 (float) nextPoint.x,
                                 (float) nextPoint.y);
-
-                        blue += 20;
-                        blue %= 256;
-                        stroke((blue * 0x01010000));
                     }
-                    // popMatrix();
 
                     if (directedSection.isReverse()) {
                         section.reverse();
                     }
                 }
 
-                // color(0xffffffff);
-
-                // var firstDirectedSection = parcel.directedSections.get(0);
-                // var firstSection = roads.get(firstDirectedSection.sectionId());
-                // var origin = firstSection.getTipPoint(firstDirectedSection.isReverse());
-                // point((float) origin.x, (float) origin.y);
-
-                // popMatrix();
-                break;
+                popMatrix();
             }
         }
     }
 
+    Vec2 getParcelCenter(RoadParcel parcel) {
+        var center = new Vec2(0, 0);
+        var count = 0;
+        for (var directedSection : parcel.directedSections) {
+            var section = roads.get(directedSection.sectionId());
+            center.add(section.getPoint(0));
+            count++;
+        }
+        center.mul(1.0 / count);
+        return center;
+    }
+
+    static int randomColor(int alpha) {
+        return (int) (Math.random() * 0xffffff) | (alpha << 24);
+    }
+
     static int randomColor() {
-        return (int) (Math.random() * 0xffffff) | 0xff000000;
+        return randomColor(0xff);
     }
 
     @Override
     public void keyPressed() {
+        // Update
+        if (key == 'u') {
+            redraw();
+        }
+
+        // Generate
         if (key == 'g') {
             genRoads();
             redraw();
         }
 
-        if (key == 't') {
+        // Roads
+        if (key == 'r') {
+            drawRoads = !drawRoads;
+            redraw();
+        }
+
+        // Parcels
+        if (key == 'p') {
             drawParcels = !drawParcels;
+            redraw();
+        }
+
+        // Crossings
+        if (key == 'c') {
+            drawCrossings = !drawCrossings;
             redraw();
         }
     }
