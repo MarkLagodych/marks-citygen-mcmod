@@ -29,6 +29,13 @@ public class VisualizeRoadGen extends PApplet {
                     .add(new RectField2(-Math.PI / 4, 0.5), new Vec2(400, 400), 150)
                     .build();
 
+    static final float ZOOM_FACTOR = 1.2f;
+    float zoomX = 0;
+    float zoomY = 0;
+    float zoom = 1;
+
+    boolean shouldRegenerateRoads = false;
+
     ArrayList<Path2> roads;
     ArrayList<Path2> sections;
     RoadNet roadNet;
@@ -38,6 +45,58 @@ public class VisualizeRoadGen extends PApplet {
     boolean drawRoadStarts = false;
     boolean drawParcels = false;
     boolean drawCrossings = false;
+
+    // FIXME remove this
+    void diagnoseRoadNet(RoadNet roadNet) {
+        var sections = roadNet.sections();
+        var crossings = roadNet.crossings();
+        var keys = new ArrayList<>(crossings.keySet());
+
+        // 1. Check for NaN tip orderings & low-degree crossings
+        for (var entry : crossings.entrySet()) {
+            var pt = entry.getKey();
+            var ids = entry.getValue();
+            if (ids.size() < 3) {
+                System.out.println("Low-degree crossing (" + ids.size() + ") at " + pt);
+            }
+            for (int id : ids) {
+                var dir = sections.get(id).getTipDirection(pt);
+                if (Double.isNaN(dir.getCWOrdering())) {
+                    System.out.println(
+                            "NaN CWOrdering at " + pt + " section " + id + " len=" + dir.length());
+                }
+            }
+        }
+
+        // 2. Check for split crossings (two crossing keys right on top of each other)
+        for (int i = 0; i < keys.size(); i++) {
+            for (int j = i + 1; j < keys.size(); j++) {
+                if (keys.get(i).isCloseTo(keys.get(j), 1e-4)) {
+                    System.out.println(
+                            "Split crossing: "
+                                    + keys.get(i)
+                                    + " vs "
+                                    + keys.get(j)
+                                    + " dist="
+                                    + keys.get(i).distanceTo(keys.get(j)));
+                }
+            }
+        }
+
+        // 3. Check for unjoined closed-loop seams (two section tips meeting outside crossings)
+        var freeTips = new ArrayList<Vec2>();
+        for (var s : sections) {
+            if (!crossings.containsKey(s.getPoint(0))) freeTips.add(s.getPoint(0));
+            if (!crossings.containsKey(s.getLastPoint())) freeTips.add(s.getLastPoint());
+        }
+        for (int i = 0; i < freeTips.size(); i++) {
+            for (int j = i + 1; j < freeTips.size(); j++) {
+                if (freeTips.get(i).isCloseTo(freeTips.get(j), 1e-4)) {
+                    System.out.println("Unjoined loop seam at " + freeTips.get(i));
+                }
+            }
+        }
+    }
 
     void genRoads() {
         var params = new RoadGenerationParams();
@@ -60,6 +119,7 @@ public class VisualizeRoadGen extends PApplet {
         roads = gen.generateRoads();
 
         roadNet = gen.createRoadNet();
+        diagnoseRoadNet(roadNet);
         sections = roadNet.sections();
 
         var parcelFinder = new RoadParcelFinder(roadNet);
@@ -82,13 +142,21 @@ public class VisualizeRoadGen extends PApplet {
 
     @Override
     public void draw() {
+        if (shouldRegenerateRoads) {
+            genRoads();
+            shouldRegenerateRoads = false;
+        }
+
+        translate(zoomX, zoomY);
+        scale(zoom);
+
         background(0xff000000);
         fill(0xffffffff);
 
         if (drawRoads) {
             strokeCap(ROUND);
             stroke(0xffffffff);
-            strokeWeight(5);
+            strokeWeight(5 / zoom);
 
             for (var road : sections) {
                 stroke(randomColor());
@@ -107,7 +175,7 @@ public class VisualizeRoadGen extends PApplet {
         if (drawRoadStarts) {
             strokeCap(ROUND);
             stroke(0xaaff0000);
-            strokeWeight(12);
+            strokeWeight(12 / zoom);
             for (var road : roads) {
                 var start = road.getPoint(0);
                 point((float) start.x, (float) start.y);
@@ -116,7 +184,7 @@ public class VisualizeRoadGen extends PApplet {
 
         if (drawCrossings) {
             strokeCap(PROJECT);
-            strokeWeight(7);
+            strokeWeight(7 / zoom);
 
             for (var entry : roadNet.crossings().entrySet()) {
                 var crossingPoint = entry.getKey();
@@ -127,7 +195,7 @@ public class VisualizeRoadGen extends PApplet {
 
                     var dir = new Vec2(segmentDirection);
                     dir.normalize();
-                    dir.mul(20.0);
+                    dir.mul(20.0 / zoom);
 
                     var endPoint = new Vec2(crossingPoint);
                     endPoint.add(dir);
@@ -147,13 +215,18 @@ public class VisualizeRoadGen extends PApplet {
 
         if (drawParcels) {
             strokeCap(SQUARE);
-            strokeWeight(4);
+            strokeWeight(4 / zoom);
             for (var parcel : parcels) {
                 var center = getParcelCenter(parcel);
 
                 stroke(0xffffffff);
                 strokeCap(ROUND);
-                point((float) center.x, (float) center.y);
+
+                textSize(12 / zoom);
+                var t = Integer.toString(parcel.directedSections.size());
+                var w = textWidth(t);
+                text(t, (float) center.x - w / 2, (float) center.y);
+
                 strokeCap(SQUARE);
 
                 pushMatrix();
@@ -222,7 +295,7 @@ public class VisualizeRoadGen extends PApplet {
 
         // Generate
         if (key == 'g') {
-            genRoads();
+            shouldRegenerateRoads = true;
             redraw();
         }
 
@@ -249,5 +322,31 @@ public class VisualizeRoadGen extends PApplet {
             drawCrossings = !drawCrossings;
             redraw();
         }
+
+        if (key == '0') {
+            zoom = 1;
+            zoomX = 0;
+            zoomY = 0;
+            redraw();
+        }
+    }
+
+    @Override
+    public void mousePressed() {
+        float k = 1;
+        if (mouseButton == LEFT) {
+            k = ZOOM_FACTOR;
+        } else if (mouseButton == RIGHT) {
+            k = 1 / ZOOM_FACTOR;
+        } else {
+            return;
+        }
+
+        zoomX = mouseX - (mouseX - zoomX) * k;
+        zoomY = mouseY - (mouseY - zoomY) * k;
+
+        zoom *= k;
+
+        redraw();
     }
 }

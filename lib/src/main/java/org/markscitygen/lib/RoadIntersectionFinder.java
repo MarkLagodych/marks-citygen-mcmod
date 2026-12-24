@@ -1,6 +1,7 @@
 package org.markscitygen.lib;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import org.markscitygen.lib.core.Path2;
 import org.markscitygen.lib.core.Vec2;
 
@@ -113,6 +114,18 @@ final class RoadIntersectionFinder {
         }
     }
 
+    /// @param outIntersections MUST be an empty list.
+    ///
+    /// Finds all intersections for a given road, but only for roads with higher IDs.
+    /// Collecting all intersections using this function effectively deduplicates intersections.
+    public void findAllIntersectionsDeduplicated(
+            int roadId, ArrayList<Intersection> outIntersections) {
+
+        findAllIntersections(roadId, outIntersections);
+
+        outIntersections.removeIf(x -> x.intersectedRoadId <= roadId);
+    }
+
     public void findIntersections(
             int roadId, int segmentId, ArrayList<Intersection> outIntersections) {
 
@@ -130,6 +143,8 @@ final class RoadIntersectionFinder {
         var minCol = Math.min(col0, col1);
         var maxCol = Math.max(col0, col1);
 
+        var intersectedSegments = new HashSet<IntersectedSegment>();
+
         for (int row = minRow; row <= maxRow; row++) {
             for (int col = minCol; col <= maxCol; col++) {
                 var cell = cells[row][col];
@@ -138,7 +153,8 @@ final class RoadIntersectionFinder {
                     continue;
                 }
 
-                findIntersectionsInCell(cell, roadId, segmentId, p0, p1, outIntersections);
+                findIntersectionsInCell(
+                        cell, roadId, segmentId, p0, p1, outIntersections, intersectedSegments);
             }
         }
     }
@@ -149,7 +165,8 @@ final class RoadIntersectionFinder {
             int segmentId,
             Vec2 p0,
             Vec2 p1,
-            ArrayList<Intersection> outIntersections) {
+            ArrayList<Intersection> outIntersections,
+            HashSet<IntersectedSegment> intersectedSegments) {
 
         for (var record : cell.records) {
 
@@ -157,11 +174,19 @@ final class RoadIntersectionFinder {
                 continue;
             }
 
-            var road = roads.get(record.roadId);
+            var intersectedRoad = roads.get(record.roadId);
 
-            for (int i = record.firstSegmentId; i <= record.lastSegmentId; i++) {
-                var q0 = road.getPoint(i);
-                var q1 = road.getPoint(i + 1);
+            for (int intersectedSegmentId = record.firstSegmentId;
+                    intersectedSegmentId <= record.lastSegmentId;
+                    intersectedSegmentId++) {
+                // Deduplicate intersections for segments that span multiple cells
+                if (intersectedSegments.contains(
+                        new IntersectedSegment(record.roadId, intersectedSegmentId))) {
+                    continue;
+                }
+
+                var q0 = intersectedRoad.getPoint(intersectedSegmentId);
+                var q1 = intersectedRoad.getPoint(intersectedSegmentId + 1);
 
                 var p = Vec2.getIntersectionPoint(p0, p1, q0, q1);
 
@@ -169,16 +194,25 @@ final class RoadIntersectionFinder {
                     continue;
                 }
 
-                outIntersections.add(new Intersection(roadId, segmentId, record.roadId, i, p));
+                intersectedSegments.add(
+                        new IntersectedSegment(record.roadId, intersectedSegmentId));
+
+                outIntersections.add(
+                        new Intersection(
+                                roadId, segmentId, record.roadId, intersectedSegmentId, p));
             }
         }
     }
 
-    static record CellRecord(int roadId, int firstSegmentId, int lastSegmentId) {}
+    record CellRecord(int roadId, int firstSegmentId, int lastSegmentId) {}
 
-    static record Cell(ArrayList<CellRecord> records) {}
+    record Cell(ArrayList<CellRecord> records) {}
 
-    public static record Intersection(
+    /// A single segment cannot intersect another segment multiple times.
+    /// This record records exactly this: it represents a segment that has been intersected.
+    record IntersectedSegment(int intersectedRoadId, int intersectedSegmentId) {}
+
+    public record Intersection(
             int roadId,
             int segmentId,
             int intersectedRoadId,

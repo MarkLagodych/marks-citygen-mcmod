@@ -33,12 +33,13 @@ public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> cro
 
         // Fill allIntersections and add all keys to crossings
         for (int roadId = 0; roadId < roads.size(); roadId++) {
-            var intersections = allIntersections.get(roadId);
-            intersectionFinder.findAllIntersections(roadId, intersections);
+            var found = new ArrayList<RoadIntersectionFinder.Intersection>();
+            intersectionFinder.findAllIntersectionsDeduplicated(roadId, found);
 
-            for (var intersection : intersections) {
+            for (var intersection : found) {
                 crossings.put(intersection.point(), new IntArrayList());
 
+                allIntersections.get(roadId).add(intersection);
                 allIntersections.get(intersection.intersectedRoadId()).add(intersection.reverse());
             }
         }
@@ -97,10 +98,12 @@ public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> cro
 
                     var section = road.subpath(startPointId, pointId);
 
-                    // Skip degenerate sections
-                    if (section.size() > 2 || section.totalLength() > Vec2.EPSILON) {
-                        sections.add(section);
-                    }
+                    // Skip degenerate sections (FIXME why are they generated in the first place?)
+                    // if (section.size() > 2 || section.totalLength() > Vec2.EPSILON) {
+                    sections.add(section);
+                    // } else {
+                    // IO.println(section.totalLength());
+                    // }
 
                     startPointId = pointId;
                 }

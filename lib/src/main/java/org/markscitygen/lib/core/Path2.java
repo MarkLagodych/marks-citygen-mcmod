@@ -41,7 +41,7 @@ public final class Path2 {
 
     public void addSlice(Path2 other, int firstIndex, int lastIndex) {
         var len = lastIndex - firstIndex + 1;
-        coords.addElements(size(), other.coords.elements(), firstIndex << 1, len << 1);
+        coords.addElements(coords.size(), other.coords.elements(), firstIndex << 1, len << 1);
     }
 
     public void pop() {

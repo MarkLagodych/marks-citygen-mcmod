@@ -49,6 +49,10 @@ public class RoadParcelFinder {
         var tip = section.getTipPoint(!current.isReverse());
 
         if (!roadNet.crossings().containsKey(tip)) {
+            if (section.isClosed()) {
+                return current;
+            }
+
             return current.inverted();
         }
 

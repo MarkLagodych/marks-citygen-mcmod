@@ -165,6 +165,11 @@ public final class Vec2 {
         return x * x + y * y;
     }
 
+    /// @return true if {@link #length} < {@link #EPSILON}.
+    public boolean isNearZero() {
+        return lengthSquared() < EPSILON * EPSILON;
+    }
+
     public void normalize() {
         var len = length();
         if (len < EPSILON) {
@@ -275,7 +280,7 @@ public final class Vec2 {
 
         var pq = p.cross(q);
 
-        if (Math.abs(pq) < EPSILON) {
+        if (pq * pq <= EPSILON * EPSILON * p.lengthSquared() * q.lengthSquared()) {
             // Lines are parallel or collinear
             return null;
         }
@@ -309,7 +314,7 @@ public final class Vec2 {
         var cosA = x / l;
 
         // cos(A/2) = ±√( (1 + cos(A)) / 2 )
-        var cosAHalf = Math.sqrt(0.5 + 0.5 * cosA);
+        var cosAHalf = Math.sqrt(Math.max(0.0, 0.5 + 0.5 * cosA));
 
         // Resolve the sign ambiguity of sqrt
         cosAHalf = Math.copySign(cosAHalf, y);
