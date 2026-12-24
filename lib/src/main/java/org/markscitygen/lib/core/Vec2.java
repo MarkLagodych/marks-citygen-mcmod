@@ -1,7 +1,14 @@
 package org.markscitygen.lib.core;
 
 public final class Vec2 {
-    public static double EPSILON = 1e-10;
+    /// Vectors shorter than this length are considered to be zero-length.
+    public static double LENGTH_EPSILON = 1e-10; // chosen intuitively
+
+    /// Radians. Vectors with an angle difference smaller than this are considered to be aligned.
+    public static double ANGLE_EPSILON = 1e-10; // chosen intuitively
+
+    /// Same as {@link #ANGLE_EPSILON}, but in sine space.
+    public static double ANGLE_SIN_EPSILON = Math.sin(ANGLE_EPSILON); // ≈ ANGLE_EPSILON in practice
 
     public double x;
     public double y;
@@ -165,14 +172,14 @@ public final class Vec2 {
         return x * x + y * y;
     }
 
-    /// @return true if {@link #length} < {@link #EPSILON}.
+    /// @return true if {@link #length} < {@link #LENGTH_EPSILON}.
     public boolean isNearZero() {
-        return lengthSquared() < EPSILON * EPSILON;
+        return lengthSquared() < LENGTH_EPSILON * LENGTH_EPSILON;
     }
 
     public void normalize() {
         var len = length();
-        if (len < EPSILON) {
+        if (len < LENGTH_EPSILON) {
             return;
         }
 
@@ -289,7 +296,7 @@ public final class Vec2 {
 
         var pLen = p.length();
         var qLen = q.length();
-        if (pLen < EPSILON || qLen < EPSILON) {
+        if (pLen < LENGTH_EPSILON || qLen < LENGTH_EPSILON) {
             // One of the segments is too small
             return null;
         }
@@ -297,7 +304,7 @@ public final class Vec2 {
         // ∡(p,q) ≈ 0
         // |sin(∡(p,q))| ≤ ε
         // |p ⨯ q| ≤ ε ⋅ |p| ⋅ |q|
-        if (Math.abs(pq) <= EPSILON * pLen * qLen) {
+        if (Math.abs(pq) <= ANGLE_SIN_EPSILON * pLen * qLen) {
             // Lines are parallel or collinear
             return null;
         }
@@ -321,10 +328,10 @@ public final class Vec2 {
     /// Given vectors a, b, c, d which are sorted by this value ascendingly,
     /// the rotation from a to b to c to d is clockwise.
     ///
-    /// @return NaN if the vector is too small (length < {@link #EPSILON}).
+    /// @return NaN if the vector is too small (length < {@link #LENGTH_EPSILON}).
     public double getCWOrdering() {
         var l = this.length();
-        if (l < EPSILON) {
+        if (l < LENGTH_EPSILON) {
             return Double.NaN;
         }
 
