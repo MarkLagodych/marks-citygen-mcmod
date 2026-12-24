@@ -266,9 +266,16 @@ public final class Vec2 {
         }
     }
 
-    /// Finds the intersection point of two line segments (p0, p1) and (q0, q1).
-    /// @return null if there is no intersection.
-    public static Vec2 getIntersectionPoint(Vec2 p0, Vec2 p1, Vec2 q0, Vec2 q1) {
+    // Finds the intersection point of two line segments (p0, p1) and (q0, q1).
+    ///
+    /// @param toleranceDistance The segments are logically extended by this distance in both
+    ///   directions, this is to avoid floating-point precision issues.
+    ///   Can be positive or zero, but not negative.
+    ///
+    /// @return null if there is no intersection, or if one of the segments is too small.
+    public static Vec2 getIntersectionPoint(
+            Vec2 p0, Vec2 p1, Vec2 q0, Vec2 q1, double toleranceDistance) {
+
         if (p0.equals(q0)) return new Vec2(p0);
         if (p0.equals(q1)) return new Vec2(p0);
         if (p1.equals(q0)) return new Vec2(p1);
@@ -280,17 +287,30 @@ public final class Vec2 {
 
         var pq = p.cross(q);
 
-        if (pq * pq <= EPSILON * EPSILON * p.lengthSquared() * q.lengthSquared()) {
+        var pLen = p.length();
+        var qLen = q.length();
+        if (pLen < EPSILON || qLen < EPSILON) {
+            // One of the segments is too small
+            return null;
+        }
+
+        // ∡(p,q) ≈ 0
+        // |sin(∡(p,q))| ≤ ε
+        // |p ⨯ q| ≤ ε ⋅ |p| ⋅ |q|
+        if (Math.abs(pq) <= EPSILON * pLen * qLen) {
             // Lines are parallel or collinear
             return null;
         }
 
-        var t = d.cross(q) / pq;
-        var u = d.cross(p) / pq;
+        var pk = d.cross(q) / pq;
+        var qk = d.cross(p) / pq;
 
-        if ((-EPSILON <= t && t <= 1 + EPSILON) && (-EPSILON <= u && u <= 1 + EPSILON)) {
-            t = Math.clamp(t, 0, 1);
-            return Vec2.sum(p0, t, p);
+        var pTol = toleranceDistance / pLen;
+        var qTol = toleranceDistance / qLen;
+
+        if ((-pTol <= pk && pk <= 1 + pTol) && (-qTol <= qk && qk <= 1 + qTol)) {
+            pk = Math.clamp(pk, 0, 1);
+            return Vec2.sum(p0, pk, p);
         }
 
         return null;

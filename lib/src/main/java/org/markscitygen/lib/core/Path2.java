@@ -6,13 +6,13 @@ import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 ///
 /// A path is logically divided into segments, where the i-th segment is the straight line
 /// connecting the i-th point and the (i+1)-th point.
-/// Segment indexes go from 0 to {@link #size()} - 1.
+/// Segment indexes go from 0 to {@link #size()} - 2 (i.e. {@link #segmentCount()} - 1)
 ///
 /// Calling functions that operate on segments with an invalid index or when the path
 /// has less than 2 points will throw an {@link IndexOutOfBoundsException}.
 public final class Path2 {
     /// Stores sequences of x and y coordinates in the form [x0, y0, x1, y1, x2, y2, ...].
-    final DoubleArrayList coords = new DoubleArrayList();
+    private final DoubleArrayList coords = new DoubleArrayList();
 
     public Path2() {}
 
@@ -24,6 +24,31 @@ public final class Path2 {
         for (var point : points) {
             add(point);
         }
+    }
+
+    public int size() {
+        return coords.size() >> 1;
+    }
+
+    /// Resizes the path.
+    ///
+    /// If the new size is **smaller** than the current size, points are removed from the end.
+    /// However, the underlying memory is not freed for the sake of performace.
+    /// To trim the internal array to fit the current size, use {@link #trim()}.
+    ///
+    /// If the new size is **larger** than the current size,
+    /// new points are added to the end with coordinates (0, 0).
+    public void size(int size) {
+        coords.size(size << 1);
+    }
+
+    /// Trims the internal array to fit the current size.
+    public void trim() {
+        coords.trim();
+    }
+
+    public int segmentCount() {
+        return Math.max(0, size() - 1);
     }
 
     public void add(double x, double y) {
@@ -39,24 +64,45 @@ public final class Path2 {
         coords.addAll(other.coords);
     }
 
+    /// Adds a range of points from another path, inclusive
     public void addSlice(Path2 other, int firstIndex, int lastIndex) {
         var len = lastIndex - firstIndex + 1;
         coords.addElements(coords.size(), other.coords.elements(), firstIndex << 1, len << 1);
     }
 
+    /// Returns a new path containing a range of points from this path, inclusive
+    public Path2 slice(int firstIndex, int lastIndex) {
+        var slice = new Path2();
+        slice.addSlice(this, firstIndex, lastIndex);
+
+        return slice;
+    }
+
+    public void insert(int index, double x, double y) {
+        coords.add(index << 1, x);
+        coords.add((index << 1) + 1, y);
+    }
+
+    public void insert(int index, Vec2 point) {
+        insert(index, point.x, point.y);
+    }
+
+    /// Removes one element
+    public void remove(int index) {
+        coords.removeElements(index, index + 2);
+    }
+
+    /// Removes a range of elements, inclusive
+    public void remove(int firstIndex, int lastIndex) {
+        coords.removeElements(firstIndex << 1, (lastIndex + 1) << 1);
+    }
+
+    /// Does nothing if the path is empty, otherwise removes the last point.
     public void pop() {
         var size = size();
         if (size > 0) {
             coords.size((size - 1) << 1);
         }
-    }
-
-    public int size() {
-        return coords.size() >> 1;
-    }
-
-    public void size(int size) {
-        coords.size(size << 1);
     }
 
     public double getX(int index) {
@@ -67,26 +113,40 @@ public final class Path2 {
         return coords.elements()[(index << 1) + 1];
     }
 
-    public int segmentCount() {
-        var size = size();
-        if (size == 0) return 0;
-        return size - 1;
+    public void setX(int index, double x) {
+        coords.elements()[index << 1] = x;
+    }
+
+    public void setY(int index, double y) {
+        coords.elements()[(index << 1) + 1] = y;
     }
 
     public Vec2 getPoint(int index) {
         return new Vec2(getX(index), getY(index));
     }
 
+    public void setPoint(int index, Vec2 point) {
+        setX(index, point.x);
+        setY(index, point.y);
+    }
+
     public Vec2 getLastPoint() {
         return getPoint(size() - 1);
     }
 
+    /// Adds the starting point to the end.
+    ///
+    /// If the path has less than 3 points, throws an {@link IllegalStateException}.
     public void close() {
-        if (size() > 0) {
-            add(getX(0), getY(0));
+        if (size() < 3) {
+            throw new IllegalStateException("Cannot close an empty path");
         }
+
+        add(getX(0), getY(0));
     }
 
+    /// Checks if the path ends exactly where it starts (e.g. bitwise equal coordinates).
+    /// To reliably close a path, use {@link #close()}.
     public boolean isClosed() {
         var size = size();
         if (size < 2) return false;
@@ -130,22 +190,6 @@ public final class Path2 {
             elements[j] = x1;
             elements[j + 1] = y1;
         }
-    }
-
-    public void insert(int index, double x, double y) {
-        coords.add(index << 1, x);
-        coords.add((index << 1) + 1, y);
-    }
-
-    public void insert(int index, Vec2 point) {
-        insert(index, point.x, point.y);
-    }
-
-    public Path2 subpath(int firstIndex, int lastIndex) {
-        var subpath = new Path2();
-        subpath.addSlice(this, firstIndex, lastIndex);
-
-        return subpath;
     }
 
     /// Returns the segment vector starting from the start tip

@@ -6,6 +6,8 @@ import org.markscitygen.lib.core.Path2;
 import org.markscitygen.lib.core.Vec2;
 
 final class RoadIntersectionFinder {
+    private static final double INTERSECTION_TOLERANCE_DISTANCE = 5e-4;
+
     private static final int CELL_PADDING = 1;
 
     /// Cell size for the intersection finder is a fraction of the crossing distance.
@@ -133,15 +135,10 @@ final class RoadIntersectionFinder {
         var p0 = road.getPoint(segmentId);
         var p1 = road.getPoint(segmentId + 1);
 
-        var row0 = getRow(p0.y);
-        var col0 = getCol(p0.x);
-        var row1 = getRow(p1.y);
-        var col1 = getCol(p1.x);
-
-        var minRow = Math.min(row0, row1);
-        var maxRow = Math.max(row0, row1);
-        var minCol = Math.min(col0, col1);
-        var maxCol = Math.max(col0, col1);
+        var minRow = getRow(Math.min(p0.y, p1.y) - INTERSECTION_TOLERANCE_DISTANCE);
+        var maxRow = getRow(Math.max(p0.y, p1.y) + INTERSECTION_TOLERANCE_DISTANCE);
+        var minCol = getCol(Math.min(p0.x, p1.x) - INTERSECTION_TOLERANCE_DISTANCE);
+        var maxCol = getCol(Math.max(p0.x, p1.x) + INTERSECTION_TOLERANCE_DISTANCE);
 
         var intersectedSegments = new HashSet<IntersectedSegment>();
 
@@ -188,7 +185,7 @@ final class RoadIntersectionFinder {
                 var q0 = intersectedRoad.getPoint(intersectedSegmentId);
                 var q1 = intersectedRoad.getPoint(intersectedSegmentId + 1);
 
-                var p = Vec2.getIntersectionPoint(p0, p1, q0, q1);
+                var p = Vec2.getIntersectionPoint(p0, p1, q0, q1, INTERSECTION_TOLERANCE_DISTANCE);
 
                 if (p == null) {
                     continue;

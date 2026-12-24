@@ -57,7 +57,8 @@ public class VisualizeRoadGen extends PApplet {
             var pt = entry.getKey();
             var ids = entry.getValue();
             if (ids.size() < 3) {
-                System.out.println("Low-degree crossing (" + ids.size() + ") at " + pt);
+                System.out.println(
+                        "Low-degree crossing (" + ids.size() + ") at " + pt + " sections=" + ids);
             }
             for (int id : ids) {
                 var dir = sections.get(id).getTipDirection(pt);
@@ -83,16 +84,30 @@ public class VisualizeRoadGen extends PApplet {
             }
         }
 
-        // 3. Check for unjoined closed-loop seams (two section tips meeting outside crossings)
-        var freeTips = new ArrayList<Vec2>();
-        for (var s : sections) {
-            if (!crossings.containsKey(s.getPoint(0))) freeTips.add(s.getPoint(0));
-            if (!crossings.containsKey(s.getLastPoint())) freeTips.add(s.getLastPoint());
+        record FreeTip(int sectionId, boolean isEnd, Vec2 pt) {}
+        var freeTips = new ArrayList<FreeTip>();
+        for (int id = 0; id < sections.size(); id++) {
+            var s = sections.get(id);
+            if (!crossings.containsKey(s.getPoint(0)))
+                freeTips.add(new FreeTip(id, false, s.getPoint(0)));
+            if (!crossings.containsKey(s.getLastPoint()))
+                freeTips.add(new FreeTip(id, true, s.getLastPoint()));
         }
         for (int i = 0; i < freeTips.size(); i++) {
             for (int j = i + 1; j < freeTips.size(); j++) {
-                if (freeTips.get(i).isCloseTo(freeTips.get(j), 1e-4)) {
-                    System.out.println("Unjoined loop seam at " + freeTips.get(i));
+                var a = freeTips.get(i);
+                var b = freeTips.get(j);
+                if (a.pt().isCloseTo(b.pt(), 1e-4)) {
+                    System.out.printf(
+                            "Unjoined free tips at %s: sec %d (%s, len=%.3f) & sec %d (%s, len=%.3f) dist=%e%n",
+                            a.pt(),
+                            a.sectionId(),
+                            a.isEnd() ? "end" : "start",
+                            sections.get(a.sectionId()).totalLength(),
+                            b.sectionId(),
+                            b.isEnd() ? "end" : "start",
+                            sections.get(b.sectionId()).totalLength(),
+                            a.pt().distanceTo(b.pt()));
                 }
             }
         }

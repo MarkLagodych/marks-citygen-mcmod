@@ -191,6 +191,13 @@ public final class RoadGenerator {
             if (intersection != null) {
                 road.pop();
                 road.add(intersection.point());
+
+                // TODO does this improve the road quality?
+                // if (road.getLastSegmentDirection().length() < params.minGrowLength) {
+                //     road.pop();
+                //     road.pop();
+                //     road.add(intersection.point());
+                // }
                 return;
             }
         }

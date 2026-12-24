@@ -95,16 +95,11 @@ public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> cro
                 var point = road.getPoint(pointId);
 
                 if (crossings.containsKey(point) || pointId == road.size() - 1) {
-
-                    var section = road.subpath(startPointId, pointId);
-
-                    // Skip degenerate sections (FIXME why are they generated in the first place?)
+                    var section = road.slice(startPointId, pointId);
+                    // TODO remove the commented code, the condition never fails in practice
                     // if (section.size() > 2 || section.totalLength() > Vec2.EPSILON) {
                     sections.add(section);
-                    // } else {
-                    // IO.println(section.totalLength());
                     // }
-
                     startPointId = pointId;
                 }
             }
