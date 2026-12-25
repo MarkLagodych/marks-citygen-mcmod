@@ -28,8 +28,6 @@ public class RoadGenerationParams {
     /// Preferred distance between crossings
     public double crossingDistance = 30;
 
-    /// Tolerance for distance checking: if `|p1-p2| <= proximityThreshold`,
-    /// then p1 and p2 are considered to be at the same location.
-    /// This is used for intersection detection.
-    public double proximityThreshold = 1.0;
+    /// Close the road if it comes back to the seed point within this distance.
+    public double loopCloseDistance = 1.0;
 }

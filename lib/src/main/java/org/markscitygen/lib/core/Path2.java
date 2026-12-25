@@ -225,4 +225,25 @@ public final class Path2 {
             return getPoint(0);
         }
     }
+
+    public Vec2 boundingBoxSize() {
+        if (size() < 2) {
+            return new Vec2(0, 0);
+        }
+
+        var minX = Double.POSITIVE_INFINITY;
+        var minY = Double.POSITIVE_INFINITY;
+        var maxX = Double.NEGATIVE_INFINITY;
+        var maxY = Double.NEGATIVE_INFINITY;
+
+        for (int i = 0; i < size(); i++) {
+            var point = getPoint(i);
+            minX = Math.min(minX, point.x);
+            minY = Math.min(minY, point.y);
+            maxX = Math.max(maxX, point.x);
+            maxY = Math.max(maxY, point.y);
+        }
+
+        return new Vec2(maxX - minX, maxY - minY);
+    }
 }

@@ -56,10 +56,12 @@ public class VisualizeRoadGen extends PApplet {
         for (var entry : crossings.entrySet()) {
             var pt = entry.getKey();
             var ids = entry.getValue();
-            if (ids.size() < 3) {
-                System.out.println(
-                        "Low-degree crossing (" + ids.size() + ") at " + pt + " sections=" + ids);
-            }
+            // Low-degree crossings appear quite frequently since we remove dead-ends in a hacky way
+            // if (ids.size() < 3) {
+            //     System.out.println(
+            //             "Low-degree crossing (" + ids.size() + ") at " + pt + " sections=" +
+            // ids);
+            // }
             for (int id : ids) {
                 var dir = sections.get(id).getTipDirection(pt);
                 if (Double.isNaN(dir.getCWOrdering())) {
@@ -125,7 +127,7 @@ public class VisualizeRoadGen extends PApplet {
         params.maxRoadLength = 600;
         params.minGrowLength = 0.1;
         params.crossingDistance = 40.0;
-        params.proximityThreshold = 2.0;
+        params.loopCloseDistance = 2.0;
 
         var gen = new RoadGenerator(field, params);
 

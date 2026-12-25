@@ -130,7 +130,20 @@ public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> cro
 
                 if (crossings.containsKey(point) || pointId == road.size() - 1) {
                     var section = road.slice(startPointId, pointId);
-                    sections.add(section);
+
+                    // Skip dead ends
+                    //
+                    // We skip dead ends in the process of road net construction, not before,
+                    // which looks like a hack, but seems kinda necessary.
+                    // TODO Are dead ends created during the section splitting process?
+                    // If yes, leave this as is.
+                    // If no, trim roads right after their generation in RoadGenerator
+                    // and remove this check.
+                    if (crossings.containsKey(section.getPoint(0))
+                            && crossings.containsKey(section.getLastPoint())) {
+                        sections.add(section);
+                    }
+
                     startPointId = pointId;
                 }
             }

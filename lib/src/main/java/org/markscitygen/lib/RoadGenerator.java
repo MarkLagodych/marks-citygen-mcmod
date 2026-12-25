@@ -107,10 +107,9 @@ public final class RoadGenerator {
                 break;
             }
 
-            if (!wentFarFromSeed && !point.isCloseTo(seed.point(), params.proximityThreshold)) {
+            if (!wentFarFromSeed && !point.isCloseTo(seed.point(), params.loopCloseDistance)) {
                 wentFarFromSeed = true;
-            } else if (wentFarFromSeed
-                    && point.isCloseTo(seed.point(), params.proximityThreshold)) {
+            } else if (wentFarFromSeed && point.isCloseTo(seed.point(), params.loopCloseDistance)) {
                 path.close();
                 break;
             }
@@ -180,7 +179,7 @@ public final class RoadGenerator {
 
             totalGrowLength += growLength;
 
-            if (point.isCloseTo(seed.point(), params.proximityThreshold)) {
+            if (point.isCloseTo(seed.point(), params.loopCloseDistance)) {
                 road.close();
                 return;
             }
