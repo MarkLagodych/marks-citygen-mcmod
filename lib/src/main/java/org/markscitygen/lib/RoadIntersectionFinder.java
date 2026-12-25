@@ -2,6 +2,7 @@ package org.markscitygen.lib;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import org.markscitygen.lib.core.AccelerationGrid;
 import org.markscitygen.lib.core.Path2;
 import org.markscitygen.lib.core.Vec2;
 
@@ -17,8 +18,7 @@ final class RoadIntersectionFinder {
     private static final double CROSSING_DISTANCE_TO_CELL_SIZE = 0.25;
 
     final ArrayList<Path2> roads;
-    final Cell[][] cells;
-    final double coordToCellIndex;
+    final AccelerationGrid<Cell> grid;
 
     /// @param roads Referenced for the whole lifetime of intersection finder.
     /// When processing roads, only road IDs (indexes into the roads list) are used.
@@ -30,23 +30,11 @@ final class RoadIntersectionFinder {
         this.roads = roads;
 
         var cellSize = crossingDistance * CROSSING_DISTANCE_TO_CELL_SIZE;
-        this.coordToCellIndex = 1.0 / cellSize;
-
-        var rows = (int) Math.ceil(bounds.y * coordToCellIndex) + 2 * CELL_PADDING;
-        var cols = (int) Math.ceil(bounds.x * coordToCellIndex) + 2 * CELL_PADDING;
-        this.cells = new Cell[rows][cols];
+        this.grid = new AccelerationGrid<>(bounds, cellSize, CELL_PADDING);
 
         for (int roadId = 0; roadId < roads.size(); roadId++) {
             add(roadId);
         }
-    }
-
-    int getRow(double y) {
-        return (int) Math.floor(y * coordToCellIndex) + CELL_PADDING;
-    }
-
-    int getCol(double x) {
-        return (int) Math.floor(x * coordToCellIndex) + CELL_PADDING;
     }
 
     public void add(int roadId) {
@@ -60,10 +48,10 @@ final class RoadIntersectionFinder {
         for (int currentSegmentId = minSegmentId;
                 currentSegmentId < road.segmentCount();
                 currentSegmentId++) {
-            var col0 = getCol(road.getX(currentSegmentId));
-            var row0 = getRow(road.getY(currentSegmentId));
-            var col1 = getCol(road.getX(currentSegmentId + 1));
-            var row1 = getRow(road.getY(currentSegmentId + 1));
+            var col0 = grid.getCol(road.getX(currentSegmentId));
+            var row0 = grid.getRow(road.getY(currentSegmentId));
+            var col1 = grid.getCol(road.getX(currentSegmentId + 1));
+            var row1 = grid.getRow(road.getY(currentSegmentId + 1));
 
             var sameCell = col0 == col1 && row0 == row1;
             var isLast = currentSegmentId == road.segmentCount() - 1;
@@ -99,11 +87,11 @@ final class RoadIntersectionFinder {
     }
 
     void addRecordToCell(int roadId, int firstSegmentId, int lastSegmentId, int row, int col) {
-        var cell = cells[row][col];
+        var cell = grid.getCell(row, col);
 
         if (cell == null) {
             cell = new Cell(new ArrayList<>());
-            cells[row][col] = cell;
+            grid.setCell(row, col, cell);
         }
 
         cell.records.add(new CellRecord(roadId, firstSegmentId, lastSegmentId));
@@ -136,16 +124,16 @@ final class RoadIntersectionFinder {
         var p0 = road.getPoint(segmentId);
         var p1 = road.getPoint(segmentId + 1);
 
-        var minRow = getRow(Math.min(p0.y, p1.y) - INTERSECTION_TOLERANCE_DISTANCE);
-        var maxRow = getRow(Math.max(p0.y, p1.y) + INTERSECTION_TOLERANCE_DISTANCE);
-        var minCol = getCol(Math.min(p0.x, p1.x) - INTERSECTION_TOLERANCE_DISTANCE);
-        var maxCol = getCol(Math.max(p0.x, p1.x) + INTERSECTION_TOLERANCE_DISTANCE);
+        var minRow = grid.getRow(Math.min(p0.y, p1.y) - INTERSECTION_TOLERANCE_DISTANCE);
+        var maxRow = grid.getRow(Math.max(p0.y, p1.y) + INTERSECTION_TOLERANCE_DISTANCE);
+        var minCol = grid.getCol(Math.min(p0.x, p1.x) - INTERSECTION_TOLERANCE_DISTANCE);
+        var maxCol = grid.getCol(Math.max(p0.x, p1.x) + INTERSECTION_TOLERANCE_DISTANCE);
 
         var intersectedSegments = new HashSet<IntersectedSegment>();
 
         for (int row = minRow; row <= maxRow; row++) {
             for (int col = minCol; col <= maxCol; col++) {
-                var cell = cells[row][col];
+                var cell = grid.getCell(row, col);
 
                 if (cell == null) {
                     continue;
