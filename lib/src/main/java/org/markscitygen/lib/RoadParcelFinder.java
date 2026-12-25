@@ -49,10 +49,12 @@ public class RoadParcelFinder {
         var tip = section.getTipPoint(!current.isReverse());
 
         if (!roadNet.crossings().containsKey(tip)) {
+            // Loop
             if (section.isClosed()) {
                 return current;
             }
 
+            // Dead end
             return current.inverted();
         }
 
@@ -64,7 +66,7 @@ public class RoadParcelFinder {
         }
 
         // Rotate the index.
-        // Turning CW along the road results in CCW rotation around the intersection point.
+        // Turning CW along the road results in CCW (-1) rotation around the crossing point.
         index += -1;
         index += connectedSectionIds.size();
         index %= connectedSectionIds.size();
@@ -73,7 +75,6 @@ public class RoadParcelFinder {
 
         var nextSection = roadNet.sections().get(nextSectionId);
         var nextIsReverse = nextSection.getLastPoint().equals(tip);
-
         return new DirectedRoadSection(nextSectionId, nextIsReverse);
     }
 }

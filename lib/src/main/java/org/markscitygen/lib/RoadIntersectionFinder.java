@@ -6,6 +6,7 @@ import org.markscitygen.lib.core.Path2;
 import org.markscitygen.lib.core.Vec2;
 
 final class RoadIntersectionFinder {
+    // Chosen intuitively, works OK in practice
     private static final double INTERSECTION_TOLERANCE_DISTANCE = 5e-4;
 
     private static final int CELL_PADDING = 1;
