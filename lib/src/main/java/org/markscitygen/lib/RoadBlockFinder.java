@@ -3,7 +3,7 @@ package org.markscitygen.lib;
 import java.util.ArrayList;
 import java.util.HashSet;
 
-public class RoadBlockFinder {
+public final class RoadBlockFinder {
     final RoadNet roadNet;
 
     public RoadBlockFinder(RoadNet roadNet) {

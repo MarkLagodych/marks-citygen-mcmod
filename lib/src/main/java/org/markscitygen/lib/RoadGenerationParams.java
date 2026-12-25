@@ -2,7 +2,7 @@ package org.markscitygen.lib;
 
 import org.markscitygen.lib.core.Vec2;
 
-public class RoadGenerationParams {
+public final class RoadGenerationParams {
     public int initialSeedCount = 10;
 
     /// The input bouding box size

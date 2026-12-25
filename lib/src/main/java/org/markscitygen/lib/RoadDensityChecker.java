@@ -9,7 +9,7 @@ import org.markscitygen.lib.core.Vec2;
 /// This is designed to be fast in trade for accuracy.
 /// The whole map is divided into a grid of cells with a side of 1/5 the radius size.
 /// Each cell is a boolean indicating if there is a point in that cell.
-class RoadDensityChecker {
+final class RoadDensityChecker {
     // This implementation is unreliable, imprecise and highly magical.
     // FIXME Re-implement this with true cells (2/3 of the crossing distance, check 3x3 squares)
     // and measure the speed difference.

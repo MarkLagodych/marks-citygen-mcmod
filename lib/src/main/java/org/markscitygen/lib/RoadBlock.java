@@ -3,7 +3,7 @@ package org.markscitygen.lib;
 import java.util.ArrayList;
 import org.markscitygen.lib.core.Path2;
 
-public class RoadBlock {
+public final class RoadBlock {
     private static final double EPSILON = 1e-6;
 
     public ArrayList<DirectedRoadSection> directedSections = new ArrayList<>();
