@@ -46,7 +46,7 @@ public class VisualizeRoadGen extends PApplet {
     boolean drawParcels = false;
     boolean drawCrossings = false;
 
-    // FIXME remove this
+    // AI-generated
     void diagnoseRoadNet(RoadNet roadNet) {
         var sections = roadNet.sections();
         var crossings = roadNet.crossings();

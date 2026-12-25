@@ -275,9 +275,12 @@ public final class Vec2 {
 
     // Finds the intersection point of two line segments (p0, p1) and (q0, q1).
     ///
-    /// @param toleranceDistance The segments are logically extended by this distance in both
-    ///   directions, this is to avoid floating-point precision issues.
-    ///   Can be positive or zero, but not negative.
+    /// @param toleranceDistance Can be positive or zero, but not negative.
+    ///   This is used in several ways:
+    ///   1. The segments are logically extended by this distance in both directions,
+    ///      this is to avoid floating-point precision issues.
+    ///   2. If the intersection point is within this distance from one of the endpoints
+    ///      of a segment, the intersection point is snapped to that endpoint.
     ///
     /// @return null if there is no intersection, or if one of the segments is too small.
     public static Vec2 getIntersectionPoint(
@@ -316,7 +319,18 @@ public final class Vec2 {
         var qTol = toleranceDistance / qLen;
 
         if ((-pTol <= pk && pk <= 1 + pTol) && (-qTol <= qk && qk <= 1 + qTol)) {
-            pk = Math.clamp(pk, 0, 1);
+            if (pk < pTol) {
+                return new Vec2(p0);
+            } else if (pk > 1 - pTol) {
+                return new Vec2(p1);
+            }
+
+            if (qk < qTol) {
+                return new Vec2(q0);
+            } else if (qk > 1 - qTol) {
+                return new Vec2(q1);
+            }
+
             return Vec2.sum(p0, pk, p);
         }
 
@@ -331,9 +345,7 @@ public final class Vec2 {
     /// @return NaN if the vector is too small (length < {@link #LENGTH_EPSILON}).
     public double getCWOrdering() {
         var l = this.length();
-        if (l < LENGTH_EPSILON) {
-            return Double.NaN;
-        }
+        // DO NOT check l against LENGTH_EPSILON, this function handles small vectors quite well
 
         // Let A be the polar angle of the vector in [0, 2π).
 
@@ -346,8 +358,8 @@ public final class Vec2 {
         // Resolve the sign ambiguity of sqrt
         cosAHalf = Math.copySign(cosAHalf, y);
 
-        // Translate from math coordinates (Y-axis points up)
-        // to screen coordinates (Y-axis points down)
+        // Translate from math coordinates (Y-axis points UP)
+        // to screen coordinates (Y-axis points DOWN)
         return -cosAHalf;
     }
 }

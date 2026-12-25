@@ -189,15 +189,17 @@ public final class RoadGenerator {
 
             var intersection = findFirstIntersection(roadId, road.segmentCount() - 1);
             if (intersection != null) {
+                // Snap to the intersection point
                 road.pop();
                 road.add(intersection.point());
 
-                // TODO does this improve the road quality?
-                // if (road.getLastSegmentDirection().length() < params.minGrowLength) {
-                //     road.pop();
-                //     road.pop();
-                //     road.add(intersection.point());
-                // }
+                // Ensure that we did not accidentally make the last segment too short
+                if (road.getLastSegmentDirection().length() < params.minGrowLength) {
+                    road.pop();
+                    road.pop();
+                    road.add(intersection.point());
+                }
+
                 return;
             }
         }

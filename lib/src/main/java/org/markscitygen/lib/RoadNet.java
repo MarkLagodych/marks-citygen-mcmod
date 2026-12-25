@@ -96,10 +96,7 @@ public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> cro
 
                 if (crossings.containsKey(point) || pointId == road.size() - 1) {
                     var section = road.slice(startPointId, pointId);
-                    // TODO remove the commented code, the condition never fails in practice
-                    // if (section.size() > 2 || section.totalLength() > Vec2.EPSILON) {
                     sections.add(section);
-                    // }
                     startPointId = pointId;
                 }
             }
