@@ -3,15 +3,15 @@ package org.markscitygen.lib;
 import java.util.ArrayList;
 import java.util.HashSet;
 
-public class RoadParcelFinder {
+public class RoadBlockFinder {
     final RoadNet roadNet;
 
-    public RoadParcelFinder(RoadNet roadNet) {
+    public RoadBlockFinder(RoadNet roadNet) {
         this.roadNet = roadNet;
     }
 
-    public ArrayList<RoadParcel> findParcels() {
-        var parcels = new ArrayList<RoadParcel>();
+    public ArrayList<RoadBlock> findBlocks() {
+        var blocks = new ArrayList<RoadBlock>();
 
         var toVisit = new HashSet<DirectedRoadSection>();
         for (int sectionId = 0; sectionId < roadNet.sections().size(); sectionId++) {
@@ -20,24 +20,24 @@ public class RoadParcelFinder {
         }
 
         while (!toVisit.isEmpty()) {
-            var parcel = new RoadParcel();
+            var block = new RoadBlock();
 
             var currentSection = toVisit.iterator().next();
             do {
-                parcel.directedSections.add(currentSection);
+                block.directedSections.add(currentSection);
                 toVisit.remove(currentSection);
 
                 currentSection = nextSection(currentSection);
             } while (toVisit.contains(currentSection));
 
-            if (!parcel.isCW(roadNet.sections())) {
+            if (!block.isCW(roadNet.sections())) {
                 continue;
             }
 
-            parcels.add(parcel);
+            blocks.add(block);
         }
 
-        return parcels;
+        return blocks;
     }
 
     /// Can return a {@link DirectedRoadSection} with the same

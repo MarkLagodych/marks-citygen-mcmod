@@ -1,9 +1,9 @@
 import java.util.ArrayList;
+import org.markscitygen.lib.RoadBlock;
+import org.markscitygen.lib.RoadBlockFinder;
 import org.markscitygen.lib.RoadGenerationParams;
 import org.markscitygen.lib.RoadGenerator;
 import org.markscitygen.lib.RoadNet;
-import org.markscitygen.lib.RoadParcel;
-import org.markscitygen.lib.RoadParcelFinder;
 import org.markscitygen.lib.core.Path2;
 import org.markscitygen.lib.core.Vec2;
 import org.markscitygen.lib.tensorfield.RadialField2;
@@ -39,11 +39,11 @@ public class VisualizeRoadGen extends PApplet {
     ArrayList<Path2> roads;
     ArrayList<Path2> sections;
     RoadNet roadNet;
-    ArrayList<RoadParcel> parcels;
+    ArrayList<RoadBlock> blocks;
 
     boolean drawRoads = true;
     boolean drawRoadStarts = false;
-    boolean drawParcels = false;
+    boolean drawBlocks = false;
     boolean drawCrossings = false;
 
     // AI-generated
@@ -139,8 +139,8 @@ public class VisualizeRoadGen extends PApplet {
         diagnoseRoadNet(roadNet);
         sections = roadNet.sections();
 
-        var parcelFinder = new RoadParcelFinder(roadNet);
-        parcels = parcelFinder.findParcels();
+        var blockFinder = new RoadBlockFinder(roadNet);
+        blocks = blockFinder.findBlocks();
 
         var endTime = System.nanoTime();
         System.out.println("Road generation time: " + (endTime - startTime) * 1e-6 + " ms");
@@ -230,17 +230,17 @@ public class VisualizeRoadGen extends PApplet {
             }
         }
 
-        if (drawParcels) {
+        if (drawBlocks) {
             strokeCap(SQUARE);
             strokeWeight(4 / zoom);
-            for (var parcel : parcels) {
-                var center = getParcelCenter(parcel);
+            for (var block : blocks) {
+                var center = getBlockCenter(block);
 
                 stroke(0xffffffff);
                 strokeCap(ROUND);
 
                 textSize(12 / zoom);
-                var t = Integer.toString(parcel.directedSections.size());
+                var t = Integer.toString(block.directedSections.size());
                 var w = textWidth(t);
                 text(t, (float) center.x - w / 2, (float) center.y);
 
@@ -253,7 +253,7 @@ public class VisualizeRoadGen extends PApplet {
 
                 stroke(randomColor(0xaa));
 
-                for (var directedSection : parcel.directedSections) {
+                for (var directedSection : block.directedSections) {
                     var section = sections.get(directedSection.sectionId());
 
                     if (directedSection.isReverse()) {
@@ -281,10 +281,10 @@ public class VisualizeRoadGen extends PApplet {
         }
     }
 
-    Vec2 getParcelCenter(RoadParcel parcel) {
+    Vec2 getBlockCenter(RoadBlock block) {
         var center = new Vec2(0, 0);
         var count = 0;
-        for (var directedSection : parcel.directedSections) {
+        for (var directedSection : block.directedSections) {
             var section = sections.get(directedSection.sectionId());
             var p = section.getTipPoint(directedSection.isReverse());
 
@@ -328,9 +328,9 @@ public class VisualizeRoadGen extends PApplet {
             redraw();
         }
 
-        // Parcels
+        // Blocks
         if (key == 'p') {
-            drawParcels = !drawParcels;
+            drawBlocks = !drawBlocks;
             redraw();
         }
 

@@ -3,12 +3,12 @@ package org.markscitygen.lib;
 import java.util.ArrayList;
 import org.markscitygen.lib.core.Path2;
 
-public class RoadParcel {
+public class RoadBlock {
     private static final double EPSILON = 1e-6;
 
     public ArrayList<DirectedRoadSection> directedSections = new ArrayList<>();
 
-    /// Returns true if the parcel is oriented clockwise, false otherwise.
+    /// Returns true if the block is oriented clockwise, false otherwise.
     boolean isCW(ArrayList<Path2> sections) {
         // Shoelace algorithm
 
@@ -40,7 +40,7 @@ public class RoadParcel {
             }
         }
 
-        // Reject the outer parcel (which is CCW) and zero-area parcels
+        // Reject the outer block (which is CCW) and zero-area blocks
         return area > EPSILON;
     }
 }
