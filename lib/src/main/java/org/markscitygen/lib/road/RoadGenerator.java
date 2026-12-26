@@ -202,7 +202,7 @@ public final class RoadGenerator {
                 road.pop();
                 road.add(intersection.point());
 
-                // Ensure that we did not accidentally make the last segment too short
+                // Ensure that we have not accidentally made the last segment too short
                 if (road.getLastSegmentDirection().length() < params.minGrowLength) {
                     road.pop();
                     road.pop();
