@@ -337,6 +337,26 @@ public final class Vec2 {
         return null;
     }
 
+    /// @return Distance squared to the nearest point on the segment (p0, p1).
+    public double distanceSquaredToSegment(Vec2 p0, Vec2 p1) {
+        var p = p0.directionTo(p1);
+        var d = p0.directionTo(this);
+
+        var pLenSq = p.lengthSquared();
+        if (pLenSq < LENGTH_EPSILON * LENGTH_EPSILON) {
+            return d.lengthSquared();
+        }
+
+        var t = d.dot(p) / pLenSq;
+        t = Math.clamp(t, 0.0, 1.0);
+        return this.distanceSquaredTo(Vec2.sum(p0, t, p));
+    }
+
+    /// @return Distance to the nearest point on the segment (p0, p1).
+    public double distanceToSegment(Vec2 p0, Vec2 p1) {
+        return Math.sqrt(distanceSquaredToSegment(p0, p1));
+    }
+
     /// Computes an absolute clockwise ordering value.
     ///
     /// Given vectors a, b, c, d which are sorted by this value ascendingly,

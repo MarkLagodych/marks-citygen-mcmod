@@ -1,6 +1,6 @@
 package org.markscitygen.lib.common;
 
-public final class AccelerationGrid<Cell> {
+public class AccelerationGrid<Cell> {
     public final int cellPadding;
     public final double cellSize;
     public final Vec2 bounds;
