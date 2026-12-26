@@ -1,4 +1,4 @@
-package org.markscitygen.lib.core;
+package org.markscitygen.lib.common;
 
 public final class Rasterizer2 {
     /// Rasterizes a line from (x0, y0) to (x1, y1) and writes the coordinates of the points.

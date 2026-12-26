@@ -1,6 +1,6 @@
 package org.markscitygen.lib;
 
-import org.markscitygen.lib.core.Vec2;
+import org.markscitygen.lib.common.Vec2;
 
 public final class RoadGenerationParams {
     public int initialSeedCount = 10;

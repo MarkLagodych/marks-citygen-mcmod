@@ -1,6 +1,6 @@
 package org.markscitygen.lib.tensorfield;
 
-import org.markscitygen.lib.core.Vec2;
+import org.markscitygen.lib.common.Vec2;
 
 /// Symmetric Traceless 2D Tensor
 ///

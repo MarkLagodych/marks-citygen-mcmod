@@ -3,8 +3,8 @@ package org.markscitygen.lib;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
 import java.util.HashMap;
-import org.markscitygen.lib.core.Path2;
-import org.markscitygen.lib.core.Vec2;
+import org.markscitygen.lib.common.Path2;
+import org.markscitygen.lib.common.Vec2;
 
 /// @param sections
 /// Unintersected road sections. A section ID is an index into this array.

@@ -1,4 +1,4 @@
-package org.markscitygen.lib.core;
+package org.markscitygen.lib.common;
 
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 

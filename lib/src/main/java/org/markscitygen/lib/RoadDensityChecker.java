@@ -1,8 +1,8 @@
 package org.markscitygen.lib;
 
-import org.markscitygen.lib.core.Path2;
-import org.markscitygen.lib.core.Rasterizer2;
-import org.markscitygen.lib.core.Vec2;
+import org.markscitygen.lib.common.Path2;
+import org.markscitygen.lib.common.Rasterizer2;
+import org.markscitygen.lib.common.Vec2;
 
 /// Searches for nearby roads in a constant radius in 2D space.
 ///

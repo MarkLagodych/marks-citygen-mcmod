@@ -2,9 +2,9 @@ package org.markscitygen.lib;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import org.markscitygen.lib.core.AccelerationGrid;
-import org.markscitygen.lib.core.Path2;
-import org.markscitygen.lib.core.Vec2;
+import org.markscitygen.lib.common.AccelerationGrid;
+import org.markscitygen.lib.common.Path2;
+import org.markscitygen.lib.common.Vec2;
 
 final class RoadIntersectionFinder {
     // Chosen using AI, works OK in practice

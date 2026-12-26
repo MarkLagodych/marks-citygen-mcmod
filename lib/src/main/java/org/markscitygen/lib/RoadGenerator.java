@@ -2,7 +2,7 @@ package org.markscitygen.lib;
 
 import java.util.ArrayList;
 import java.util.PriorityQueue;
-import org.markscitygen.lib.core.Path2;
+import org.markscitygen.lib.common.Path2;
 import org.markscitygen.lib.tensorfield.FieldIntegrator2;
 import org.markscitygen.lib.tensorfield.TensorField2;
 

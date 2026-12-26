@@ -1,6 +1,6 @@
 package org.markscitygen.lib;
 
-import org.markscitygen.lib.core.Vec2;
+import org.markscitygen.lib.common.Vec2;
 
 /// @param priority Lower priority = grows later. Higher priority = grows sooner.
 record RoadSeed(Vec2 point, boolean isMinorLine, Vec2 growDirection, int priority)

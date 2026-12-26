@@ -1,4 +1,4 @@
-package org.markscitygen.lib.core;
+package org.markscitygen.lib.common;
 
 public final class AccelerationGrid<Cell> {
     public final int cellPadding;

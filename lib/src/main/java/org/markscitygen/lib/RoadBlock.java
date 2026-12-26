@@ -1,7 +1,7 @@
 package org.markscitygen.lib;
 
 import java.util.ArrayList;
-import org.markscitygen.lib.core.Path2;
+import org.markscitygen.lib.common.Path2;
 
 public final class RoadBlock {
     private static final double EPSILON = 1e-6;
