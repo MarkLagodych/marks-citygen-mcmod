@@ -1,90 +1,80 @@
 package org.markscitygen.lib.road;
 
+import java.util.ArrayList;
+import org.markscitygen.lib.common.AccelerationGrid;
 import org.markscitygen.lib.common.Path2;
-import org.markscitygen.lib.common.Rasterizer2;
 import org.markscitygen.lib.common.Vec2;
 
 /// Searches for nearby roads in a constant radius in 2D space.
-///
-/// This is designed to be fast in trade for accuracy.
-/// The whole map is divided into a grid of cells with a side of 1/5 the radius size.
-/// Each cell is a boolean indicating if there is a point in that cell.
 final class RoadDensityChecker {
-    // This implementation is unreliable, imprecise and highly magical.
-    // FIXME Re-implement this with true cells (2/3 of the crossing distance, check 3x3 squares)
-    // and measure the speed difference.
-
-    private static final double RADIUS_TO_CELL_SIZE = 1.0 / 5;
+    private static final double RADIUS_TO_CELL_SIZE = 1.0 / 2.0;
 
     /// This many cells are added to each side of the bounding box to avoid edge cases
     /// where a point is near the edge of the bounding box.
-    private static final int CELL_PADDING = 4;
+    private static final int CELL_PADDING = 1;
 
-    private final double coordToCellIndex;
+    /// Maximum distance between consecutive sampled points added along a road segment.
+    private static final double POINT_DISTANCE_TOLERANCE = 2.0;
 
-    private final boolean[][] cells;
+    private final double radiusSquared;
+    private final AccelerationGrid<ArrayList<Vec2>> grid;
 
     public RoadDensityChecker(Vec2 bounds, double radius) {
+        this.radiusSquared = radius * radius;
         var cellSize = radius * RADIUS_TO_CELL_SIZE;
-
-        this.coordToCellIndex = 1.0 / cellSize;
-
-        var rows = (int) Math.ceil(bounds.y * coordToCellIndex) + 2 * CELL_PADDING;
-        var cols = (int) Math.ceil(bounds.x * coordToCellIndex) + 2 * CELL_PADDING;
-        this.cells = new boolean[rows][cols];
-    }
-
-    private int getRow(double y) {
-        return (int) Math.floor(y * coordToCellIndex) + CELL_PADDING;
-    }
-
-    private int getCol(double x) {
-        return (int) Math.floor(x * coordToCellIndex) + CELL_PADDING;
+        this.grid = new AccelerationGrid<>(bounds, cellSize, CELL_PADDING);
     }
 
     /// Add a road to the density checker.
     public void add(Path2 road) {
-        var coords = new int[2 * 5]; // 5 point coordinates (x, y)
+        for (int i = 0; i < road.segmentCount(); i++) {
+            var startPoint = road.getPoint(i);
+            var segmentDirection = road.getSegmentDirection(i);
+            var segmentLength = segmentDirection.length();
 
-        for (int i = 0; i < road.size() - 1; i++) {
-            var x0 = getCol(road.getX(i));
-            var y0 = getRow(road.getY(i));
-            var x1 = getCol(road.getX(i + 1));
-            var y1 = getRow(road.getY(i + 1));
+            var steps = Math.max(1, (int) Math.ceil(segmentLength / POINT_DISTANCE_TOLERANCE));
 
-            int numPoints = Rasterizer2.rasterize(x0, y0, x1, y1, coords);
-
-            for (int j = 0; j < numPoints * 2; j += 2) {
-                var x = coords[j];
-                var y = coords[j + 1];
-                cells[y][x] = true;
+            for (int step = 0; step <= steps; step++) {
+                var k = (double) step / steps;
+                var point = Vec2.sum(startPoint, k, segmentDirection);
+                addPoint(point);
             }
         }
     }
 
-    private boolean checkTooDenseInRow(int row, int colFirst, int colLast) {
-        for (int col = colFirst; col <= colLast; col++) {
-            if (cells[row][col]) {
-                return true;
-            }
-        }
-        return false;
-    }
+    private void addPoint(Vec2 point) {
+        var row = grid.getRow(point.y);
+        var col = grid.getCol(point.x);
+        var cell = grid.getCell(row, col);
 
-    private boolean checkTooDenseInRadius(int row, int col) {
-        return checkTooDenseInRow(row - 4, col - 1, col + 1)
-                || checkTooDenseInRow(row - 3, col - 2, col + 2)
-                || checkTooDenseInRow(row - 2, col - 2, col + 2)
-                || checkTooDenseInRow(row - 1, col - 3, col + 3)
-                || checkTooDenseInRow(row, col - 3, col + 3)
-                || checkTooDenseInRow(row + 1, col - 3, col + 3)
-                || checkTooDenseInRow(row + 2, col - 2, col + 2)
-                || checkTooDenseInRow(row + 3, col - 2, col + 2)
-                || checkTooDenseInRow(row + 4, col - 1, col + 1);
+        if (cell == null) {
+            cell = new ArrayList<>();
+            grid.setCell(row, col, cell);
+        }
+
+        cell.add(point);
     }
 
     /// @return True if the road net is too dense near the given point, false otherwise.
     public boolean checkTooDenseNear(Vec2 point) {
-        return checkTooDenseInRadius(getRow(point.y), getCol(point.x));
+        var centerRow = grid.getRow(point.y);
+        var centerCol = grid.getCol(point.x);
+
+        for (int row = centerRow - 1; row <= centerRow + 1; row++) {
+            for (int col = centerCol - 1; col <= centerCol + 1; col++) {
+                var cell = grid.getCell(row, col);
+                if (cell == null) {
+                    continue;
+                }
+
+                for (var cellPoint : cell) {
+                    if (point.distanceSquaredTo(cellPoint) < radiusSquared) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 }
