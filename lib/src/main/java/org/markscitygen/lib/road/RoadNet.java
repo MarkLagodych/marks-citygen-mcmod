@@ -132,15 +132,13 @@ public record RoadNet(ArrayList<Path2> sections, HashMap<Vec2, IntArrayList> cro
                     var section = road.slice(startPointId, pointId);
 
                     // Skip dead ends
-                    //
-                    // We skip dead ends in the process of road net construction, not before,
-                    // which looks like a hack, but seems kinda necessary.
-                    // TODO Are dead ends created during the section splitting process?
-                    // If yes, leave this as is.
-                    // If no, trim roads right after their generation in RoadGenerator
-                    // and remove this check.
+                    // XXX Improvement point: deep removal of dead ends.
+                    // This currently only skips individual dead-end sections,
+                    // but not whole section sequenes that eventually lead to a dead end.
+                    // This is fine right now, but might need to be revised.
                     if (crossings.containsKey(section.getPoint(0))
                             && crossings.containsKey(section.getLastPoint())) {
+
                         sections.add(section);
                     }
 
