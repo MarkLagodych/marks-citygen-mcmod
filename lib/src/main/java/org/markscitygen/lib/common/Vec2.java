@@ -357,17 +357,19 @@ public final class Vec2 {
         return Math.sqrt(distanceSquaredToSegment(p0, p1));
     }
 
+    public boolean isCloseToSegment(Vec2 p0, Vec2 p1, double proximityThreshold) {
+        return distanceSquaredToSegment(p0, p1) <= proximityThreshold * proximityThreshold;
+    }
+
     /// Computes an absolute clockwise ordering value.
     ///
-    /// Given vectors a, b, c, d which are sorted by this value ascendingly,
-    /// the rotation from a to b to c to d is clockwise.
-    ///
-    /// @return NaN if the vector is too small (length < {@link #LENGTH_EPSILON}).
+    /// Given vectors `a`, `b`, `c`, `d` which are sorted by this value ascendingly,
+    /// the rotation from `a` to `b` to `c` to `d` is clockwise.
     public double getCWOrdering() {
         var l = this.length();
         // DO NOT check l against LENGTH_EPSILON, this function handles small vectors quite well.
-        // Returning NaN manually from this function is extremely harmful
-        // and breaks logic in other algorithms.
+        // Returning NaN manually from this function is extremely harmful and breaks logic
+        // in other algorithms.
 
         // Let A be the polar angle of the vector in [0, 2π).
 

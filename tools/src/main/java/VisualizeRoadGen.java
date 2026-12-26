@@ -343,6 +343,7 @@ public class VisualizeRoadGen extends PApplet {
             redraw();
         }
 
+        // Warning search
         if (key == 'w') {
             warningSearchMode = !warningSearchMode;
             redraw();

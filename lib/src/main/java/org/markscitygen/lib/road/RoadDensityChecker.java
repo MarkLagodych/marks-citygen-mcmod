@@ -6,16 +6,16 @@ import org.markscitygen.lib.common.Vec2;
 
 /// Searches for nearby roads in a constant radius in 2D space.
 final class RoadDensityChecker {
+    /// We check 3x3 cells around the cell that contains the given point, so each cell MUST be
+    /// 1.0 * radius in size.
     private static final double RADIUS_TO_CELL_SIZE = 1.0;
 
-    private final double radiusSquared;
+    private final double radius;
     private final ArrayList<Path2> roads;
     private final RoadAccelerationGrid grid;
 
     public RoadDensityChecker(Vec2 bounds, double radius, double tolerance) {
-        radius -= tolerance;
-
-        this.radiusSquared = radius * radius;
+        this.radius = radius - tolerance;
         this.roads = new ArrayList<>();
 
         var cellSize = radius * RADIUS_TO_CELL_SIZE;
@@ -55,7 +55,7 @@ final class RoadDensityChecker {
                         var p0 = road.getPoint(segmentId);
                         var p1 = road.getPoint(segmentId + 1);
 
-                        if (point.distanceSquaredToSegment(p0, p1) < radiusSquared) {
+                        if (point.isCloseToSegment(p0, p1, radius)) {
                             return true;
                         }
                     }
