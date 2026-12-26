@@ -43,6 +43,7 @@ public class VisualizeRoadGen extends PApplet {
     boolean drawRoads = true;
     boolean drawBlocks = false;
     boolean drawCrossings = false;
+    boolean warningSearchMode = false;
 
     // AI-generated
     void diagnoseRoadNet(RoadNet roadNet) {
@@ -65,6 +66,7 @@ public class VisualizeRoadGen extends PApplet {
                 if (Double.isNaN(dir.getCWOrdering())) {
                     System.out.println(
                             "NaN CWOrdering at " + pt + " section " + id + " len=" + dir.length());
+                    warningSearchMode = false;
                 }
             }
         }
@@ -80,6 +82,7 @@ public class VisualizeRoadGen extends PApplet {
                                     + keys.get(j)
                                     + " dist="
                                     + keys.get(i).distanceTo(keys.get(j)));
+                    warningSearchMode = false;
                 }
             }
         }
@@ -108,6 +111,7 @@ public class VisualizeRoadGen extends PApplet {
                             b.isEnd() ? "end" : "start",
                             sections.get(b.sectionId()).totalLength(),
                             a.pt().distanceTo(b.pt()));
+                    warningSearchMode = false;
                 }
             }
         }
@@ -155,6 +159,13 @@ public class VisualizeRoadGen extends PApplet {
 
     @Override
     public void draw() {
+        if (warningSearchMode) {
+            shouldRegenerateRoads = true;
+            loop();
+        } else {
+            noLoop();
+        }
+
         if (shouldRegenerateRoads) {
             genRoads();
             shouldRegenerateRoads = false;
@@ -329,6 +340,11 @@ public class VisualizeRoadGen extends PApplet {
         // Crossings
         if (key == 'c') {
             drawCrossings = !drawCrossings;
+            redraw();
+        }
+
+        if (key == 'w') {
+            warningSearchMode = !warningSearchMode;
             redraw();
         }
 
