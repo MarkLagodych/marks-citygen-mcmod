@@ -38,7 +38,12 @@ public final class RoadGenerator {
                         params.intersectionToleranceDistance);
     }
 
-    public ArrayList<Path2> generateRoads() {
+    public RoadNet generateRoadNet() {
+        generateRoads();
+        return RoadNet.fromRoads(roads, intersectionFinder);
+    }
+
+    private void generateRoads() {
         var seeds = new PriorityQueue<RoadSeed>();
         var nextRoadId = 0;
 
@@ -81,8 +86,6 @@ public final class RoadGenerator {
 
             intersectionFinder.add(roadId, lastSegmentId + 1);
         }
-
-        return roads;
     }
 
     /// @return null if failed to generate a road (e.g. if the road is too short)
@@ -263,10 +266,5 @@ public final class RoadGenerator {
 
             distanceToNextSeed -= segmentLength;
         }
-    }
-
-    /// Creates a RoadNet from the generated roads. Must be called after {@link #generateRoads()}.
-    public RoadNet createRoadNet() {
-        return RoadNet.fromRoads(roads, intersectionFinder);
     }
 }

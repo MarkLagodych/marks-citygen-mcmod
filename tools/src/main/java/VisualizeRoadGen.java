@@ -36,13 +36,11 @@ public class VisualizeRoadGen extends PApplet {
 
     boolean shouldRegenerateRoads = false;
 
-    ArrayList<Path2> roads;
     ArrayList<Path2> sections;
     RoadNet roadNet;
     ArrayList<RoadBlock> blocks;
 
     boolean drawRoads = true;
-    boolean drawRoadStarts = false;
     boolean drawBlocks = false;
     boolean drawCrossings = false;
 
@@ -133,9 +131,7 @@ public class VisualizeRoadGen extends PApplet {
 
         var startTime = System.nanoTime();
 
-        roads = gen.generateRoads();
-
-        roadNet = gen.createRoadNet();
+        roadNet = gen.generateRoadNet();
         diagnoseRoadNet(roadNet);
         sections = roadNet.sections();
 
@@ -186,16 +182,6 @@ public class VisualizeRoadGen extends PApplet {
                             (float) nextPoint.x,
                             (float) nextPoint.y);
                 }
-            }
-        }
-
-        if (drawRoadStarts) {
-            strokeCap(ROUND);
-            stroke(0xaaff0000);
-            strokeWeight(12 / zoom);
-            for (var road : roads) {
-                var start = road.getPoint(0);
-                point((float) start.x, (float) start.y);
             }
         }
 
@@ -331,12 +317,6 @@ public class VisualizeRoadGen extends PApplet {
         // Roads
         if (key == 'r') {
             drawRoads = !drawRoads;
-            redraw();
-        }
-
-        // Starts
-        if (key == 's') {
-            drawRoadStarts = !drawRoadStarts;
             redraw();
         }
 
