@@ -1,4 +1,4 @@
-package org.markscitygen.lib;
+package org.markscitygen.lib.road;
 
 import java.util.ArrayList;
 import java.util.PriorityQueue;
@@ -243,8 +243,7 @@ public final class RoadGenerator {
         }
     }
 
-    /// Creates a RoadNet from the generated roads.
-    /// Must be called after {@link #generateRoads()}.
+    /// Creates a RoadNet from the generated roads. Must be called after {@link #generateRoads()}.
     public RoadNet createRoadNet() {
         return RoadNet.fromRoads(roads, intersectionFinder);
     }

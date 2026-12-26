@@ -1,4 +1,4 @@
-package org.markscitygen.lib;
+package org.markscitygen.lib.road;
 
 import org.markscitygen.lib.common.Path2;
 import org.markscitygen.lib.common.Rasterizer2;

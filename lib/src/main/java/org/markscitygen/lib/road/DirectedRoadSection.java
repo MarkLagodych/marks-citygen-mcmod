@@ -1,4 +1,4 @@
-package org.markscitygen.lib;
+package org.markscitygen.lib.road;
 
 public record DirectedRoadSection(int sectionId, boolean isReverse) {
     public DirectedRoadSection inverted() {

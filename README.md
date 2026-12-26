@@ -2,6 +2,12 @@
 
 ## (work in progress!!!)
 
-Mark's Citygen generates large vertical cities.
-Tall buildings are connected together by many levels of bridges and streets.
-Everything is procedurally generated.
+Procedural city generation in Minecraft. To be continued...
+
+## Develop
+
+### Autoformat the code
+
+```bash
+./gradlew spotlessApply
+```

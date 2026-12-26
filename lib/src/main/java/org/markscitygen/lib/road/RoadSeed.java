@@ -1,4 +1,4 @@
-package org.markscitygen.lib;
+package org.markscitygen.lib.road;
 
 import org.markscitygen.lib.common.Vec2;
 
