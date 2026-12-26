@@ -12,7 +12,9 @@ final class RoadDensityChecker {
     private final ArrayList<Path2> roads;
     private final RoadAccelerationGrid grid;
 
-    public RoadDensityChecker(Vec2 bounds, double radius) {
+    public RoadDensityChecker(Vec2 bounds, double radius, double tolerance) {
+        radius -= tolerance;
+
         this.radiusSquared = radius * radius;
         this.roads = new ArrayList<>();
 

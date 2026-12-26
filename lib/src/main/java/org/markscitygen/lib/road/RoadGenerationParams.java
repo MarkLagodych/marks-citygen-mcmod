@@ -17,7 +17,7 @@ public final class RoadGenerationParams {
     public double maxStepSize = 1.0;
 
     /// The tolerance for the numerical integration of the field.
-    public double integrationTolerance = 0.01;
+    public double integrationTolerance = 0.00001;
 
     /// If the grow direction vector at the current point is shorter than this length,
     /// the point is considered degenerate and road growing stops.
@@ -27,6 +27,13 @@ public final class RoadGenerationParams {
 
     /// Preferred distance between crossings
     public double crossingDistance = 30;
+
+    /// Actual crossing distance cannot be smaller than {@link crossingDistance}
+    /// minus this tolerance.
+    public double crossingDistanceTolerance = 1;
+
+    /// The tolerance for the position of road intersections.
+    public double intersectionToleranceDistance = 0.0005;
 
     /// Close the road if it comes back to the seed point within this distance.
     public double loopCloseDistance = 1.0;

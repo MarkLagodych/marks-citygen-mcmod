@@ -3,6 +3,7 @@ package org.markscitygen.lib.road;
 import java.util.ArrayList;
 import java.util.PriorityQueue;
 import org.markscitygen.lib.common.Path2;
+import org.markscitygen.lib.common.Vec2;
 import org.markscitygen.lib.tensorfield.FieldIntegrator2;
 import org.markscitygen.lib.tensorfield.TensorField2;
 
@@ -22,13 +23,19 @@ public final class RoadGenerator {
         this.params = params;
 
         this.majorRoadDensityChecker =
-                new RoadDensityChecker(params.bounds, params.crossingDistance);
+                new RoadDensityChecker(
+                        params.bounds, params.crossingDistance, params.crossingDistanceTolerance);
 
         this.minorRoadDensityChecker =
-                new RoadDensityChecker(params.bounds, params.crossingDistance);
+                new RoadDensityChecker(
+                        params.bounds, params.crossingDistance, params.crossingDistanceTolerance);
 
         this.intersectionFinder =
-                new RoadIntersectionFinder(roads, params.bounds, params.crossingDistance);
+                new RoadIntersectionFinder(
+                        roads,
+                        params.bounds,
+                        params.crossingDistance,
+                        params.intersectionToleranceDistance);
     }
 
     public ArrayList<Path2> generateRoads() {
@@ -228,18 +235,33 @@ public final class RoadGenerator {
     }
 
     void placeSeeds(Path2 road, boolean isMinorLine, PriorityQueue<RoadSeed> seeds, int priority) {
+        var spacing = params.crossingDistance;
+        if (!Double.isFinite(spacing) || spacing <= 0.0) {
+            throw new IllegalArgumentException("crossingDistance must be positive");
+        }
 
-        var length = 0.0;
+        var distanceToNextSeed = spacing;
 
         for (int i = 0; i < road.segmentCount(); i++) {
+            var segmentLength = road.getSegmentLength(i);
 
-            if (length >= params.crossingDistance) {
-                length = 0.0;
-
-                seeds.add(new RoadSeed(road.getPoint(i), !isMinorLine, priority));
+            if (distanceToNextSeed >= segmentLength) {
+                distanceToNextSeed -= segmentLength;
+                continue;
             }
 
-            length += road.getSegmentLength(i);
+            var startPoint = road.getPoint(i);
+            var segmentDirection = road.getSegmentDirection(i);
+
+            while (distanceToNextSeed < segmentLength) {
+                var t = distanceToNextSeed / segmentLength;
+                var seedPoint = Vec2.sum(startPoint, t, segmentDirection);
+                seeds.add(new RoadSeed(seedPoint, !isMinorLine, priority));
+
+                distanceToNextSeed += spacing;
+            }
+
+            distanceToNextSeed -= segmentLength;
         }
     }
 

@@ -6,9 +6,6 @@ import org.markscitygen.lib.common.Path2;
 import org.markscitygen.lib.common.Vec2;
 
 final class RoadIntersectionFinder {
-    // Chosen using AI, works OK in practice
-    private static final double INTERSECTION_TOLERANCE_DISTANCE = 5e-4;
-
     /// Cell size for the intersection finder is a fraction of the crossing distance.
     /// Any fraction between 0.1 and 1.0 should work well.
     /// This particular value was chosen empirically.
@@ -16,6 +13,7 @@ final class RoadIntersectionFinder {
 
     private final ArrayList<Path2> roads;
     private final RoadAccelerationGrid grid;
+    private final double intersectionToleranceDistance;
 
     /// @param roads Referenced for the whole lifetime of intersection finder.
     /// When processing roads, only road IDs (indexes into the roads list) are used.
@@ -23,8 +21,15 @@ final class RoadIntersectionFinder {
     ///
     /// @param crossingDistance Used to calculate an optimal cell size for the best speed
     /// and memory efficiency.
-    public RoadIntersectionFinder(ArrayList<Path2> roads, Vec2 bounds, double crossingDistance) {
+    ///
+    /// @param intersectionToleranceDistance The tolerance for the position of road intersections.
+    public RoadIntersectionFinder(
+            ArrayList<Path2> roads,
+            Vec2 bounds,
+            double crossingDistance,
+            double intersectionToleranceDistance) {
         this.roads = roads;
+        this.intersectionToleranceDistance = intersectionToleranceDistance;
 
         var cellSize = crossingDistance * CROSSING_DISTANCE_TO_CELL_SIZE;
         this.grid = new RoadAccelerationGrid(bounds, cellSize);
@@ -72,7 +77,7 @@ final class RoadIntersectionFinder {
 
         // EACH segment is logically extended by the tolerance distance, so for checking
         // whether TWO segments intersect, the margin must be twice as big
-        var margin = 2 * INTERSECTION_TOLERANCE_DISTANCE;
+        var margin = 2 * intersectionToleranceDistance;
         var minRow = grid.getRow(Math.min(p0.y, p1.y) - margin);
         var maxRow = grid.getRow(Math.max(p0.y, p1.y) + margin);
         var minCol = grid.getCol(Math.min(p0.x, p1.x) - margin);
@@ -123,7 +128,7 @@ final class RoadIntersectionFinder {
                 var q0 = intersectedRoad.getPoint(intersectedSegmentId);
                 var q1 = intersectedRoad.getPoint(intersectedSegmentId + 1);
 
-                var p = Vec2.getIntersectionPoint(p0, p1, q0, q1, INTERSECTION_TOLERANCE_DISTANCE);
+                var p = Vec2.getIntersectionPoint(p0, p1, q0, q1, intersectionToleranceDistance);
 
                 if (p == null) {
                     continue;
