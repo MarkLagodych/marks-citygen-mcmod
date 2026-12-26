@@ -296,11 +296,23 @@ public class VisualizeRoadGen extends PApplet {
     }
 
     static int randomColor(int alpha) {
-        return (int) (Math.random() * 0xffffff) | (alpha << 24);
+        int color = 0;
+        do {
+            color = (int) (Math.random() * 0xffffff);
+        } while (luma(color) < 0.3); // Avoid dark colors
+        return color | (alpha << 24);
     }
 
     static int randomColor() {
         return randomColor(0xff);
+    }
+
+    static float luma(int color) {
+        // Rec. 601 luma
+        float r = (float) ((color >> 16) & 0xff) / 0xff;
+        float g = (float) ((color >> 8) & 0xff) / 0xff;
+        float b = (float) (color & 0xff) / 0xff;
+        return 0.299f * r + 0.587f * g + 0.114f * b;
     }
 
     @Override
