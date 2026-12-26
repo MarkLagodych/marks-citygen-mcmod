@@ -345,7 +345,9 @@ public final class Vec2 {
     /// @return NaN if the vector is too small (length < {@link #LENGTH_EPSILON}).
     public double getCWOrdering() {
         var l = this.length();
-        // DO NOT check l against LENGTH_EPSILON, this function handles small vectors quite well
+        // DO NOT check l against LENGTH_EPSILON, this function handles small vectors quite well.
+        // Returning NaN manually from this function is extremely harmful
+        // and breaks logic in other algorithms.
 
         // Let A be the polar angle of the vector in [0, 2π).
 
