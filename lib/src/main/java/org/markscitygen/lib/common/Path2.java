@@ -225,4 +225,50 @@ public final class Path2 {
             return getPoint(0);
         }
     }
+
+    public BoundingBox2 getBoundingBox() {
+        var box = BoundingBox2.empty();
+
+        for (int i = 0; i < size(); i++) {
+            box = box.union(new BoundingBox2(getPoint(i), getPoint(i)));
+        }
+
+        return box;
+    }
+
+    /// Calculates the number of full clockwise turns made by the path.
+    /// Positive for clockwise turns, negative for counter-clockwise turns.
+    /// This uses the screen coordinates.
+    public int getCWFullTurns() {
+        if (segmentCount() < 2) {
+            return 0;
+        }
+
+        var quadrantTurns = 0;
+
+        var dirA = getSegmentDirection(0);
+        var quadrantA = dirA.getQuadrant();
+
+        for (int i = 1; i < segmentCount(); i++) {
+            var dirB = getSegmentDirection(i);
+            var quadrantB = dirB.getQuadrant();
+
+            var deltaQuadrant = quadrantB - quadrantA;
+            deltaQuadrant += 4;
+            deltaQuadrant %= 4;
+
+            if (deltaQuadrant == 1) {
+                quadrantTurns += 1;
+            } else if (deltaQuadrant == 3) {
+                quadrantTurns -= 1;
+            } else if (deltaQuadrant == 2) {
+                quadrantTurns += dirA.cross(dirB) >= 0 ? 2 : -2;
+            }
+
+            dirA = dirB;
+            quadrantA = quadrantB;
+        }
+
+        return quadrantTurns / 4;
+    }
 }

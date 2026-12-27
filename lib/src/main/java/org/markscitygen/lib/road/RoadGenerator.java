@@ -43,6 +43,14 @@ public final class RoadGenerator {
         return RoadNet.fromRoads(roads, intersectionFinder);
     }
 
+    private boolean isCloseToStart(Path2 road, Vec2 point) {
+        if (road.size() < 4) {
+            return false;
+        }
+
+        return point.isCloseToSegment(road.getPoint(0), road.getPoint(1), params.loopCloseDistance);
+    }
+
     private void generateRoads() {
         var seeds = new PriorityQueue<RoadSeed>();
         var nextRoadId = 0;
@@ -117,9 +125,9 @@ public final class RoadGenerator {
                 break;
             }
 
-            if (!wentFarFromSeed && !point.isCloseTo(seed.point(), params.loopCloseDistance)) {
+            if (!wentFarFromSeed && !isCloseToStart(path, point)) {
                 wentFarFromSeed = true;
-            } else if (wentFarFromSeed && point.isCloseTo(seed.point(), params.loopCloseDistance)) {
+            } else if (wentFarFromSeed && isCloseToStart(path, point)) {
                 path.close();
                 break;
             }
@@ -140,6 +148,12 @@ public final class RoadGenerator {
         }
 
         if (totalLength < params.minRoadLength) {
+            return null;
+        }
+
+        // This catches tiny loops that form near centers of radial tensor fields.
+        // This is very rare, but nonetheless loops that are too tiny to even see are unacceptable.
+        if (path.getBoundingBox().size().bothLess(params.minBoundingBoxSize)) {
             return null;
         }
 
@@ -189,7 +203,7 @@ public final class RoadGenerator {
 
             totalGrowLength += growLength;
 
-            if (point.isCloseTo(seed.point(), params.loopCloseDistance)) {
+            if (isCloseToStart(road, point)) {
                 road.close();
                 return;
             }

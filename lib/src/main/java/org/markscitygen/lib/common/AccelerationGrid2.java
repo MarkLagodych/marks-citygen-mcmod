@@ -1,6 +1,6 @@
 package org.markscitygen.lib.common;
 
-public class AccelerationGrid<Cell> {
+public class AccelerationGrid2<Cell> {
     public final int cellPadding;
     public final double cellSize;
     public final Vec2 bounds;
@@ -10,7 +10,7 @@ public class AccelerationGrid<Cell> {
     private final Object[] cells;
     private final double coordToCellIndex;
 
-    public AccelerationGrid(Vec2 bounds, double cellSize, int cellPadding) {
+    public AccelerationGrid2(Vec2 bounds, double cellSize, int cellPadding) {
         if (!Double.isFinite(cellSize) || cellSize <= 0.0) {
             throw new IllegalArgumentException("cellSize must be positive");
         }

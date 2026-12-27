@@ -37,4 +37,11 @@ public final class RoadGenerationParams {
 
     /// Close the road if it comes back to the seed point within this distance.
     public double loopCloseDistance = 1.0;
+
+    /// The minimum size (both width and height) of the bounding box for each road.
+    ///
+    /// This MUST be greater than {@link #loopCloseDistance}.
+    /// This is because the primary purpose of this parameter is to filter out loops
+    /// that are too small to be automatically closed using {@link #loopCloseDistance}.
+    public double minBoundingBoxSize = 4.0;
 }

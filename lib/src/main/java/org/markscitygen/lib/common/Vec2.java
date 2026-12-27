@@ -243,12 +243,12 @@ public final class Vec2 {
 
     /// @return true if `this.x` is in [0, max.x) and `this.y` is in [0, max.y).
     public boolean isInBounds(Vec2 max) {
-        return this.x >= 0 && this.x < max.x && this.y >= 0 && this.y < max.y;
+        return bothGreaterEqual(0.0) && bothLess(max);
     }
 
     /// @return true if `this.x` is in [min.x, max.x) and `this.y` is in [min.y, max.y).
     public boolean isInBounds(Vec2 min, Vec2 max) {
-        return this.x >= min.x && this.x < max.x && this.y >= min.y && this.y < max.y;
+        return bothGreaterEqual(min) && bothLess(max);
     }
 
     /// Rotates the vector by π/2 radians (90 degrees) clockwise.
@@ -365,6 +365,8 @@ public final class Vec2 {
     ///
     /// Given vectors `a`, `b`, `c`, `d` which are sorted by this value ascendingly,
     /// the rotation from `a` to `b` to `c` to `d` is clockwise.
+    ///
+    /// This function assumes screen coordinates, where the Y-axis points downwards.
     public double getCWOrdering() {
         var l = this.length();
         // DO NOT check l against LENGTH_EPSILON, this function handles small vectors quite well.
@@ -385,5 +387,50 @@ public final class Vec2 {
         // Translate from math coordinates (Y-axis points UP)
         // to screen coordinates (Y-axis points DOWN)
         return -cosAHalf;
+    }
+
+    /// @return The quadrant of the vector:
+    /// - 0 when x >= 0, y >= 0
+    /// - 1 when x < 0, y >= 0
+    /// - 2 when x < 0, y < 0
+    /// - 3 when x >= 0, y < 0
+    public int getQuadrant() {
+        if (y >= 0) {
+            return x >= 0 ? 0 : 1;
+        } else {
+            return x < 0 ? 2 : 3;
+        }
+    }
+
+    public boolean bothLess(Vec2 other) {
+        return this.x < other.x && this.y < other.y;
+    }
+
+    public boolean bothLessEqual(Vec2 other) {
+        return this.x <= other.x && this.y <= other.y;
+    }
+
+    public boolean bothLess(double a) {
+        return this.x < a && this.y < a;
+    }
+
+    public boolean bothLessEqual(double a) {
+        return this.x <= a && this.y <= a;
+    }
+
+    public boolean bothGreater(Vec2 other) {
+        return this.x > other.x && this.y > other.y;
+    }
+
+    public boolean bothGreaterEqual(Vec2 other) {
+        return this.x >= other.x && this.y >= other.y;
+    }
+
+    public boolean bothGreater(double a) {
+        return this.x > a && this.y > a;
+    }
+
+    public boolean bothGreaterEqual(double a) {
+        return this.x >= a && this.y >= a;
     }
 }

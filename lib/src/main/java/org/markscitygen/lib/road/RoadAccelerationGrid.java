@@ -1,13 +1,13 @@
 package org.markscitygen.lib.road;
 
 import java.util.ArrayList;
-import org.markscitygen.lib.common.AccelerationGrid;
+import org.markscitygen.lib.common.AccelerationGrid2;
 import org.markscitygen.lib.common.Path2;
 import org.markscitygen.lib.common.Vec2;
 
 /// An acceleration grid which stores roads.
 /// @see RoadAccelerationGrid.Cell
-public class RoadAccelerationGrid extends AccelerationGrid<RoadAccelerationGrid.Cell> {
+public class RoadAccelerationGrid extends AccelerationGrid2<RoadAccelerationGrid.Cell> {
 
     public record SegmentRange(int roadId, int firstSegmentId, int lastSegmentId) {}
 
